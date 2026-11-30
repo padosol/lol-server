@@ -69,6 +69,14 @@ storage:
     key-root: community
     base-url: ${CDN_BASE_URL}
 
+# e스포츠 로고·인물 사진 전용 버킷. 비공개이고 CloudFront 의 /esports/* behavior 로만 읽힌다.
+# 버킷 이름은 비밀이 아니라 여기 고정한다. lol-server-s3 IAM 은 mmrtr-esports/esports/prod/* 에만 쓸 수 있다.
+esports:
+  image-storage:
+    bucket: mmrtr-esports
+    key-root: esports/prod
+    base-url: ${CDN_BASE_URL}
+
 community:
   image:
     max-size-bytes: 5242880

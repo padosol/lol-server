@@ -71,6 +71,16 @@ storage:
     key-root: community-dev
     base-url: ${CDN_BASE_URL:https://static.metapick.me}
 
+# e스포츠 로고·인물 사진은 전용 버킷(mmrtr-esports)에 둔다. CloudFront static.metapick.me 의
+# /esports/* behavior 가 이 버킷을 오리진으로 받으므로 키는 esports/ 로 시작해야 한다.
+# 로컬은 esports/dev, 운영은 esports/prod — 운영 IAM 은 esports/prod/* 에만 쓸 수 있다.
+# S3 클라이언트(리전·크리덴셜)는 위 storage.s3 와 같은 것을 쓴다.
+esports:
+  image-storage:
+    bucket: ${ESPORTS_S3_BUCKET:mmrtr-esports}
+    key-root: esports/dev
+    base-url: ${CDN_BASE_URL:https://static.metapick.me}
+
 community:
   image:
     max-size-bytes: 5242880
