@@ -85,6 +85,7 @@ class EsportsPersonControllerTest extends RestDocsSupport {
         ArgumentCaptor<PersonSearchCommand> command = ArgumentCaptor.forClass(PersonSearchCommand.class);
         verify(esportsQueryUseCase).searchPersons(command.capture());
         assertThat(command.getValue().q()).isNull();
+        assertThat(command.getValue().includeWithoutHistory()).isFalse();
     }
 
     @DisplayName("인물 프로필 API — 공개 소환사 puuid 포함")

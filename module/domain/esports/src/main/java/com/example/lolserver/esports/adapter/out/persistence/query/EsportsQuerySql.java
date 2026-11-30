@@ -132,7 +132,7 @@ final class EsportsQuerySql {
               FROM person p
               LEFT JOIN v_esports_person_status st ON st.person_id = p.person_id
               LEFT JOIN esports_team tm ON tm.team_id = st.team_id
-             WHERE ((CAST(:q AS VARCHAR) IS NULL AND st.person_id IS NOT NULL)
+             WHERE ((CAST(:q AS VARCHAR) IS NULL AND (CAST(:all AS BOOLEAN) OR st.person_id IS NOT NULL))
                     OR (CAST(:q AS VARCHAR) IS NOT NULL
                         AND (p.nick_name ILIKE :pattern ESCAPE '\\' OR p.real_name ILIKE :pattern ESCAPE '\\')))
                AND (CAST(:status AS VARCHAR) IS NULL OR st.status = :status)

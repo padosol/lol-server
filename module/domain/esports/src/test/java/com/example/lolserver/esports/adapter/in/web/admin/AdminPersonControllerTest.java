@@ -1,12 +1,17 @@
 package com.example.lolserver.esports.adapter.in.web.admin;
 
+import com.example.lolserver.common.support.PageResult;
 import com.example.lolserver.common.test.RestDocsSupport;
+import com.example.lolserver.esports.application.command.PersonSearchCommand;
+import com.example.lolserver.esports.application.model.readmodel.PersonSummaryReadModel;
+import com.example.lolserver.esports.application.port.in.EsportsQueryUseCase;
 import com.example.lolserver.esports.application.port.in.PersonManagementUseCase;
 import com.example.lolserver.esports.domain.Person;
 import com.example.lolserver.esports.domain.PersonSummoner;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
@@ -15,6 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static com.example.lolserver.esports.adapter.in.web.EsportsDocs.doc;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -38,9 +44,32 @@ class AdminPersonControllerTest extends RestDocsSupport {
     @Mock
     private PersonManagementUseCase personManagementUseCase;
 
+    @Mock
+    private EsportsQueryUseCase esportsQueryUseCase;
+
     @Override
     protected Object initController() {
-        return new AdminPersonController(personManagementUseCase);
+        return new AdminPersonController(personManagementUseCase, esportsQueryUseCase);
+    }
+
+    @DisplayName("인물 목록 API — 계약·사건 이력이 없는 인물도 넣는다")
+    @Test
+    void searchPersons_이력없는인물도_넣는다() throws Exception {
+        given(esportsQueryUseCase.searchPersons(any())).willReturn(new PageResult<>(List.of(
+                new PersonSummaryReadModel("creator", "Creator", null, "KR", null, null, null)),
+                0, 20, 1, 1, true, true));
+
+        mockMvc.perform(get("/api/v1/admin/esports/persons").param("q", " ").param("page", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].personId").value("creator"))
+                .andExpect(jsonPath("$.data.content[0].status").doesNotExist())
+                .andDo(doc("admin-esports-person-search"));
+
+        ArgumentCaptor<PersonSearchCommand> command = ArgumentCaptor.forClass(PersonSearchCommand.class);
+        verify(esportsQueryUseCase).searchPersons(command.capture());
+        assertThat(command.getValue().includeWithoutHistory()).isTrue();
+        assertThat(command.getValue().q()).isNull();
+        assertThat(command.getValue().size()).isEqualTo(20);
     }
 
     @DisplayName("인물 등록 API")
