@@ -1,50 +1,55 @@
 -- =====================================================================================
--- 2026 LCK 기본 로스터 — 10개 팀 감독·코치·선수 84명과 계약
+-- 2026 LCK 로스터 + 2013~2026 커리어 — 10개 팀 감독·코치·선수 84명, 계약 492건, 팀 102개
 -- =====================================================================================
 --
--- 기준 시점: 2026 LCK 컵 개막(2026-01-14) 등록 명단. 2025-26 스토브리그가 끝난 상태다.
---   시즌 중 변동(트레이드·콜업·감독 교체)과 2026-27 스토브리그는 넣지 않았다 — 관리자 화면의 사건 입력으로 이어서 넣는다.
+-- 대상: 2026 LCK 컵 개막(2026-01-14) 등록 명단 84명. 이 사람들이 2013년부터 2026 시즌까지 거친 모든 소속을 계약으로 넣는다.
+--   2026-27 스토브리그(2026-11 이후 시작한 소속)는 넣지 않았다 — 관리자 화면 사건 입력으로 이어서 넣는다.
+--   2026 시즌 중 이동(트레이드·샌드다운·감독 대행)은 들어 있다.
 --
--- 출처 (나무위키, 2026-12-01 열람)
---   명단   : {팀}/리그 오브 레전드/2026 시즌 문서의 "2026 LoL Champions Korea CUP" 박스
---   입단일 : LCK 스토브리그/2020~2025 문서의 이적·콜업·재계약 표, 개인 문서의 소속 기간
---   만료일 : (1) LCK 스토브리그/2025 재계약 표의 계약 기간(GCD)
---            (2) 개인 문서의 소속 기간이 2026년 11월에 끝났으면 그 날
---            (3) LCK 스토브리그/2026 팀별 FA 현황에 있으면 2026-11-17 (2025 재계약 1년 계약의 공통 만료일)
---            (4) 그 밖에는 개인 문서의 "~ 예정" 날짜
---            (5) 어디에도 없으면 NULL(미공개) — note 에 적었다
+-- 출처 (나무위키, 2026-12-02 열람)
+--   소속 기간 : 개인 문서의 "소속" 목록 (팀·역할·날짜)
+--   명단      : {팀}/리그 오브 레전드/2026 시즌 문서의 2026 LCK CUP 박스
+--   2026 만료일: LCK 스토브리그/2025 재계약 표(GCD) · LCK 스토브리그/2026 FA 현황 (스토브리그 재계약 반영 전 값)
+--   선수 시절 포지션: 개인 문서의 포지션 칸(스태프는 선수 시절 포지션)
 --
--- 단순화
---   * 한 팀에서 이어진 계약(재계약 여러 번)은 한 줄로 합쳤다: 입단일 ~ 2026 시즌 계약의 만료일.
---     계약 종류는 모두 SIGN 이다. 이 DB 의 첫 계약이라 TRANSFER 로 넣으면 검증 뷰가 "직전 계약 없음" 으로 잡는다.
---   * 같은 팀에서 역할이 바뀐 두 사람(cvMax 코치→감독, Duke 감독→코치)만 SIGN + RENEWAL 두 줄로 나눴다.
---   * 2군(CL) 팀은 넣지 않았다. 2군에서 올라온 사람은 1군 합류일부터 적었다.
---   * 분석관(DRX Saroo, DN SOOPers Millimas)은 계약 역할에 없어 뺐다.
---   * 생년월일은 개인 문서에서 확인한 사람만 넣었다(나머지 NULL).
+-- 정리 규칙
+--   * 같은 구단의 옛 이름은 한 팀으로 묶고 계약 note 에 "당시 이름" 을 남겼다 (SK telecom T1 → T1, Samsung Galaxy → Gen.G,
+--     KING-ZONE·Longzhu → DRX, Afreeca·KWANGDONG FREECS → DN, Liiv SANDBOX → BNK FEARX, ROX Tigers → 한화생명).
+--   * 2군·아카데미(Rookies·Academy·Youth·Challengers)는 구단마다 2군 팀 하나로 묶고 1군을 상위 팀으로 둔다.
+--   * 같은 구단 안에서 통째로 겹치는 짧은 구간(1군 콜업·2군 샌드다운)은 뺐다. 앞뒤로 겹치면 앞 계약을 다음 계약 전날에 끝냈다.
+--   * 계약 종류는 SIGN(임대는 LOAN). 실제 이적·재계약 구분은 나무위키 목록에 없어 넣지 않았다.
+--   * 아마추어 대회(KeG)·연습생·병역·분석관·사무국장 구간과 2013년 전에 끝난 소속은 뺐다.
 --
--- 실행: psql 로 이 파일을 실행한다(앱 부팅 때 자동 실행되지 않는다). 다시 실행해도 같은 행을 두 번 넣지 않는다.
---   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/esports/2026-lck-baseline-roster.sql
--- 테이블은 모두 app 스키마로 적었다(앱의 Flyway·JPA 기본 스키마).
+-- 실행: psql 로 실행한다(앱 부팅 때 자동 실행되지 않는다).
+--   ★ 이 파일은 84명의 계약을 지우고 처음부터 다시 만든다(2026 기본 로스터 SQL 을 대신한다).
+--     관리자 화면에서 이 84명에게 계약·사건(스토브리그 등)을 넣은 뒤에는 다시 실행하지 않는다 — 그 입력도 지워진다.
 -- 실행 뒤 SELECT * FROM app.v_esports_roster_invalid; 가 0행이어야 한다.
 -- =====================================================================================
 
 BEGIN;
 
--- -------------------------------------------------------------------------------------
--- 0. (로컬 전용, 필요할 때만) 테스트로 넣은 인물 정리
---    로컬 DB 의 faker 테스트 계약(T1, ~2029-11-11)은 아래 실제 계약과 기간이 겹쳐 INSERT 가 거부된다.
---    jeus 는 Zeus(최우제)를 시험 삼아 넣은 인물이다. 지우려면 아래 주석을 풀고 실행한다.
--- -------------------------------------------------------------------------------------
--- DELETE FROM app.esports_contract     WHERE person_id IN ('faker', 'jeus');
--- DELETE FROM app.esports_career_event WHERE person_id IN ('faker', 'jeus');
+-- 0. 84명의 기존 계약을 지운다 (기본 로스터 SQL 로 넣은 계약 포함). 커리어 사건·소환사 연결은 건드리지 않는다.
+DELETE FROM app.esports_contract WHERE person_id IN ('ryu', 'lyn', 'nova', 'kiin', 'canyon', 'chovy', 'ruler', 'duro', 'homme', 'mowgli', 'sin', 'zeus', 'kanavi', 'zeka', 'gumayusi', 'delight', 'kkoma', 'tom', 'mata', 'doran', 'oner', 'faker', 'peyz', 'keria', 'score', 'museong', 'sonstar', 'perfect', 'cuzz', 'bdd', 'aiming', 'ghost', 'pollu', 'cvmax', 'poohmandu', 'hachani', 'siwoo', 'lucid', 'showmaker', 'smash', 'career', 'edo', 'rather', 'lira', 'clear', 'raptor', 'vicla', 'daystar', 'diable', 'kellin', 'dandy', 'chelly', 'crazy', 'kingen', 'sponge', 'scout', 'calix', 'taeyoon', 'lehends', 'joker', 'naehyun', 'rich', 'willer', 'vincenzo', 'ucal', 'jiwoo', 'andil', 'odin', 'ggoong', 'minit', 'dudu', 'pyosik', 'clozer', 'deokdam', 'peter', 'life', 'ssong', 'duke', 'casting', 'gideon', 'roamer', 'fisher', 'teddy', 'namgung');
+
+-- (로컬 전용, 필요할 때만) 시험용으로 넣었던 jeus(최우제 중복) 정리
+-- DELETE FROM app.esports_contract     WHERE person_id = 'jeus';
+-- DELETE FROM app.esports_career_event WHERE person_id = 'jeus';
 -- DELETE FROM app.person_summoner      WHERE person_id = 'jeus';
 -- DELETE FROM app.person               WHERE person_id = 'jeus';
 
--- -------------------------------------------------------------------------------------
--- 1. 리그 · 시즌
--- -------------------------------------------------------------------------------------
+-- 1. 리그 · 시즌 (LCK 밖 리그는 공개 화면 탭에 나오지 않게 비활성)
 INSERT INTO app.esports_league (league_id, name, name_acronym, region, international, sort_order, active)
-VALUES ('lck', 'LoL Champions Korea', 'LCK', 'KR', FALSE, 0, TRUE)
+VALUES
+    ('lck', 'LoL Champions Korea', 'LCK', 'KR', FALSE, 0, TRUE),
+    ('lck_cl', 'LCK Challengers League', 'LCK CL', 'KR', FALSE, 1, FALSE),
+    ('lpl', 'LoL Pro League', 'LPL', 'CN', FALSE, 10, FALSE),
+    ('lec', 'LoL EMEA Championship', 'LEC', 'EU', FALSE, 11, FALSE),
+    ('lcs', 'LoL Championship Series', 'LCS', 'NA', FALSE, 12, FALSE),
+    ('pcs', 'Pacific Championship Series', 'PCS', 'TW', FALSE, 13, FALSE),
+    ('ljl', 'LoL Japan League', 'LJL', 'JP', FALSE, 14, FALSE),
+    ('cblol', 'Campeonato Brasileiro de League of Legends', 'CBLOL', 'BR', FALSE, 15, FALSE),
+    ('lla', 'Liga Latinoamérica', 'LLA', 'LATAM', FALSE, 16, FALSE),
+    ('tcl', 'Turkish Championship League', 'TCL', 'TR', FALSE, 17, FALSE)
 ON CONFLICT (league_id) DO NOTHING;
 
 -- LCK 컵(01-14 ~ 03-01) · 정규 리그 · 플레이오프 · 결승(09-13)까지 한 시즌
@@ -54,241 +59,799 @@ ON CONFLICT (season_id) DO UPDATE
    SET name = EXCLUDED.name, name_acronym = EXCLUDED.name_acronym, year = EXCLUDED.year,
        start_date = EXCLUDED.start_date, end_date = EXCLUDED.end_date, updated_at = CURRENT_TIMESTAMP;
 
--- -------------------------------------------------------------------------------------
--- 2. 팀 (현재 이름. 지나간 이름은 시작일을 확인하지 못해 이력으로 넣지 않았다)
---    DRX → KIWOOM DRX (2026-03-19), DN FREECS → DN SOOPers (2025-12-22), OKSavingsBank BRION → HANJIN BRION (2026-01-02)
--- -------------------------------------------------------------------------------------
-INSERT INTO app.esports_team AS t (team_id, team_code, home_league_id, name, name_eng, name_since)
+-- 2. 팀 — 같은 구단의 옛 이름은 한 팀으로 묶었다(계약 note 에 당시 이름). 2군은 1군을 상위 팀으로 둔다.
+--    LCK 밖·해체 팀은 홈 리그를 비워 공개 LCK 목록에 나오지 않는다.
+INSERT INTO app.esports_team AS t (team_id, team_code, home_league_id, parent_team_id, name, name_eng, name_since)
 VALUES
-    ('gen', 'GEN', 'lck', '젠지',            'Gen.G',               NULL),
-    ('hle', 'HLE', 'lck', '한화생명e스포츠', 'Hanwha Life Esports', NULL),
-    ('t1',  'T1',  'lck', 'T1',              'T1',                  NULL),
-    ('kt',  'KT',  'lck', 'kt 롤스터',       'kt Rolster',          NULL),
-    ('dk',  'DK',  'lck', '디플러스 기아',   'Dplus Kia',           NULL),
-    ('bfx', 'BFX', 'lck', 'BNK 피어엑스',    'BNK FEARX',           NULL),
-    ('ns',  'NS',  'lck', '농심 레드포스',   'Nongshim RedForce',   NULL),
-    ('drx', 'KRX', 'lck', '키움 DRX',        'KIWOOM DRX',          DATE '2026-03-19'),
-    ('dn',  'DNS', 'lck', 'DN 수퍼스',       'DN SOOPers',          DATE '2025-12-22'),
-    ('bro', 'BRO', 'lck', '한진 브리온',     'HANJIN BRION',        DATE '2026-01-02')
+    ('bfx', 'BFX', 'lck', NULL, 'BNK 피어엑스', 'BNK FEARX', NULL),
+    ('bro', 'BRO', 'lck', NULL, '한진 브리온', 'HANJIN BRION', DATE '2026-01-02'),
+    ('dk', 'DK', 'lck', NULL, '디플러스 기아', 'Dplus Kia', NULL),
+    ('dn', 'DNS', 'lck', NULL, 'DN 수퍼스', 'DN SOOPers', DATE '2025-12-22'),
+    ('drx', 'KRX', 'lck', NULL, '키움 DRX', 'KIWOOM DRX', DATE '2026-03-19'),
+    ('gen', 'GEN', 'lck', NULL, '젠지', 'Gen.G', NULL),
+    ('hle', 'HLE', 'lck', NULL, '한화생명e스포츠', 'Hanwha Life Esports', NULL),
+    ('kt', 'KT', 'lck', NULL, 'kt 롤스터', 'kt Rolster', NULL),
+    ('ns', 'NS', 'lck', NULL, '농심 레드포스', 'Nongshim RedForce', NULL),
+    ('t1', 'T1', 'lck', NULL, 'T1', 'T1', NULL),
+    ('pain', 'PNG', 'cblol', NULL, 'paiN Gaming', 'paiN Gaming', NULL),
+    ('100t', '100', 'lcs', NULL, '100 Thieves', '100 Thieves', NULL),
+    ('c9', 'C9', 'lcs', NULL, 'Cloud9', 'Cloud9', NULL),
+    ('cg', 'CG', 'lcs', NULL, 'Clutch Gaming', 'Clutch Gaming', NULL),
+    ('clg', 'CLG', 'lcs', NULL, 'Counter Logic Gaming', 'Counter Logic Gaming', NULL),
+    ('dig', 'DIG', 'lcs', NULL, 'Dignitas', 'Dignitas', NULL),
+    ('fly', 'FLY', 'lcs', NULL, 'FlyQuest', 'FlyQuest', NULL),
+    ('fox', 'FOX', 'lcs', NULL, 'Echo Fox', 'Echo Fox', NULL),
+    ('imt', 'IMT', 'lcs', NULL, 'Immortals', 'Immortals', NULL),
+    ('nv', 'NV', 'lcs', NULL, 'Team EnVyUs', 'Team EnVyUs', NULL),
+    ('p1', 'P1', 'lcs', NULL, 'Phoenix1', 'Phoenix1', NULL),
+    ('tl', 'TL', 'lcs', NULL, 'Team Liquid', 'Team Liquid', NULL),
+    ('tsm', 'TSM', 'lcs', NULL, 'TSM', 'TSM', NULL),
+    ('gia', 'GIA', 'lec', NULL, 'Giants Gaming', 'Giants Gaming', NULL),
+    ('h2k', 'H2K', 'lec', NULL, 'H2k-Gaming', 'H2k-Gaming', NULL),
+    ('mil', 'MIL', 'lec', NULL, 'Millenium', 'Millenium', NULL),
+    ('msf', 'MSF', 'lec', NULL, 'Misfits Gaming', 'Misfits Gaming', NULL),
+    ('og', 'OG', 'lec', NULL, 'Origen', 'Origen', NULL),
+    ('roc', 'ROC', 'lec', NULL, 'Team ROCCAT', 'Team ROCCAT', NULL),
+    ('vit', 'VIT', 'lec', NULL, 'Team Vitality', 'Team Vitality', NULL),
+    ('cga', 'CGA', 'ljl', NULL, 'Crest Gaming Act', 'Crest Gaming Act', NULL),
+    ('dfm', 'DFM', 'ljl', NULL, 'DetonatioN FocusMe', 'DetonatioN FocusMe', NULL),
+    ('sg', 'SG', 'ljl', NULL, 'Sengoku Gaming', 'Sengoku Gaming', NULL),
+    ('ak', 'AK', 'lla', NULL, 'All Knights', 'All Knights', NULL),
+    ('estral', 'EST', 'lla', NULL, 'Estral Esports', 'Estral Esports', NULL),
+    ('al', 'AL', 'lpl', NULL, 'Anyone''s Legend', 'Anyone''s Legend', NULL),
+    ('blg', 'BLG', 'lpl', NULL, 'Bilibili Gaming', 'Bilibili Gaming', NULL),
+    ('edg', 'EDG', 'lpl', NULL, 'EDward Gaming', 'EDward Gaming', NULL),
+    ('fpx', 'FPX', 'lpl', NULL, 'FunPlus Phoenix', 'FunPlus Phoenix', NULL),
+    ('ig', 'IG', 'lpl', NULL, 'Invictus Gaming', 'Invictus Gaming', NULL),
+    ('jdg', 'JDG', 'lpl', NULL, 'JD Gaming', 'JD Gaming', NULL),
+    ('lng', 'LNG', 'lpl', NULL, 'LNG Esports', 'LNG Esports', NULL),
+    ('nip', 'NIP', 'lpl', NULL, 'Ninjas in Pyjamas', 'Ninjas in Pyjamas', NULL),
+    ('qg', 'QG', 'lpl', NULL, 'Qiao Gu Reapers', 'Qiao Gu Reapers', NULL),
+    ('ra', 'RA', 'lpl', NULL, 'Rare Atom', 'Rare Atom', NULL),
+    ('rng', 'RNG', 'lpl', NULL, 'Royal Never Give Up', 'Royal Never Give Up', NULL),
+    ('rw', 'RW', 'lpl', NULL, 'Rogue Warriors', 'Rogue Warriors', NULL),
+    ('snake', 'SS', 'lpl', NULL, 'Snake Esports', 'Snake Esports', NULL),
+    ('tes', 'TES', 'lpl', NULL, 'Top Esports', 'Top Esports', NULL),
+    ('tt', 'TT', 'lpl', NULL, 'ThunderTalk Gaming', 'ThunderTalk Gaming', NULL),
+    ('vg', 'VG', 'lpl', NULL, 'Vici Gaming', 'Vici Gaming', NULL),
+    ('we', 'WE', 'lpl', NULL, 'Team WE', 'Team WE', NULL),
+    ('fw', 'FW', 'pcs', NULL, 'Flash Wolves', 'Flash Wolves', NULL),
+    ('psg', 'PSG', 'pcs', NULL, 'PSG Talon', 'PSG Talon', NULL),
+    ('aurora', 'AUR', 'tcl', NULL, 'Team AURORA', 'Team AURORA', NULL),
+    ('bjk', 'BJK', 'tcl', NULL, 'Beşiktaş Esports', 'Beşiktaş Esports', NULL),
+    ('gs', 'GS', 'tcl', NULL, 'Galatasaray Esports', 'Galatasaray Esports', NULL),
+    ('youthcrew', 'YC', 'tcl', NULL, 'YouthCrew Esports', 'YouthCrew Esports', NULL),
+    ('aegis', 'AEG', NULL, NULL, 'Aegis', 'Aegis', NULL),
+    ('banplz', 'BPZ', NULL, NULL, 'BAN PLZ', 'BAN PLZ', NULL),
+    ('bbq', 'BBQ', NULL, NULL, 'bbq 올리버스', 'bbq OLIVERS', NULL),
+    ('bliss', 'BLS', NULL, NULL, 'Team Bliss', 'Team Bliss', NULL),
+    ('cj', 'CJ', NULL, NULL, 'CJ 엔투스', 'CJ Entus', NULL),
+    ('ctu', 'CTU', NULL, NULL, 'CTU', 'CTU', NULL),
+    ('darkwolves', 'DWV', NULL, NULL, 'Dark Wolves', 'Dark Wolves', NULL),
+    ('eun', 'EUN', NULL, NULL, 'eUnited', 'eUnited', NULL),
+    ('ever8', 'EW', NULL, NULL, '에버8 위너스', 'Ever8 Winners', NULL),
+    ('gcbusan', 'GCB', NULL, NULL, 'GC 부산', 'GC Busan', NULL),
+    ('griffin', 'GRF', NULL, NULL, '그리핀', 'Griffin', NULL),
+    ('hfb', 'HFB', NULL, NULL, '하이프레시 블레이드', 'hyFresh BLADE', NULL),
+    ('hou', 'HOU', NULL, NULL, 'HOU Gaming', 'HOU Gaming', NULL),
+    ('hungry', 'HGY', NULL, NULL, 'Hungry', 'Hungry', NULL),
+    ('igs', 'IGS', NULL, NULL, 'I Gaming Star', 'I Gaming Star', NULL),
+    ('jag', 'JAG', NULL, NULL, '진에어 그린윙스', 'Jin Air Greenwings', NULL),
+    ('kongdoo', 'KDM', NULL, NULL, '콩두 몬스터', 'KONGDOO MONSTER', NULL),
+    ('kungfu', 'TKF', NULL, NULL, 'Team KungFu', 'Team KungFu', NULL),
+    ('master3', 'M3', NULL, NULL, 'Master3', 'Master3', NULL),
+    ('mvp', 'MVP', NULL, NULL, 'MVP 오존', 'MVP Ozone', NULL),
+    ('najin', 'NJE', NULL, NULL, '나진 e엠파이어', 'NaJin e-mFire', NULL),
+    ('omg2', 'OMG2', NULL, NULL, 'Oh My God 2', 'Oh My God 2', NULL),
+    ('sbenu', 'SBENU', NULL, NULL, '스베누 코리아', 'SBENU KOREA', NULL),
+    ('sharks', 'ESS', NULL, NULL, 'ES Sharks', 'ES Sharks', NULL),
+    ('spear', 'SPR', NULL, NULL, 'SPEAR Gaming', 'SPEAR Gaming', NULL),
+    ('srb', 'SRB', NULL, NULL, '서라벌 게이밍', 'SEORABEOL Gaming', NULL),
+    ('stardust', 'SD', NULL, NULL, '스타더스트', 'StarDust', NULL),
+    ('stx', 'STX', NULL, NULL, 'STX Academy', 'STX Academy', NULL),
+    ('vsg', 'VSG', NULL, NULL, 'VSG', 'VSG', NULL),
+    ('xten', 'XTEN', NULL, NULL, 'XTEN Esports', 'XTEN Esports', NULL),
+    ('ztr', 'ZTR', NULL, NULL, 'ZTR Gaming', 'ZTR Gaming', NULL)
 ON CONFLICT (team_id) DO UPDATE
    SET team_code = EXCLUDED.team_code, home_league_id = EXCLUDED.home_league_id,
-       name = EXCLUDED.name, name_eng = EXCLUDED.name_eng,
-       name_since = COALESCE(EXCLUDED.name_since, t.name_since),
-       updated_at = CURRENT_TIMESTAMP;
+       parent_team_id = EXCLUDED.parent_team_id, name = EXCLUDED.name, name_eng = EXCLUDED.name_eng,
+       name_since = COALESCE(EXCLUDED.name_since, t.name_since), updated_at = CURRENT_TIMESTAMP;
 
--- -------------------------------------------------------------------------------------
--- 3. 인물 (person_id = 활동명 소문자. 이미 있으면 이름·실명만 고치고 사진·국적은 그대로 둔다)
--- -------------------------------------------------------------------------------------
+INSERT INTO app.esports_team AS t (team_id, team_code, home_league_id, parent_team_id, name, name_eng, name_since)
+VALUES
+    ('bfx-y', 'BFXY', 'lck_cl', 'bfx', 'BNK 피어엑스 유스', 'BFX Youth', NULL),
+    ('bro-c', 'BROC', 'lck_cl', 'bro', '한진 브리온 챌린저스', 'BRO Challengers', NULL),
+    ('dk-c', 'DKC', 'lck_cl', 'dk', '디플러스 기아 챌린저스', 'DK Challengers', NULL),
+    ('dn-c', 'DNSC', 'lck_cl', 'dn', 'DN 수퍼스 챌린저스', 'DNS Challengers', NULL),
+    ('drx-c', 'KRXC', 'lck_cl', 'drx', '키움 DRX 챌린저스', 'KRX Challengers', NULL),
+    ('gen-a', 'GGA', 'lck_cl', 'gen', '젠지 글로벌 아카데미', 'GEN Global Academy', NULL),
+    ('hle-c', 'HLEC', 'lck_cl', 'hle', '한화생명e스포츠 챌린저스', 'HLE Challengers', NULL),
+    ('kt-c', 'KTC', 'lck_cl', 'kt', 'kt 롤스터 챌린저스', 'KT Challengers', NULL),
+    ('ns-c', 'NSC', 'lck_cl', 'ns', '농심 레드포스 챌린저스', 'NS Challengers', NULL),
+    ('t1-a', 'T1A', 'lck_cl', 't1', 'T1 이스포츠 아카데미', 'T1 Esports Academy', NULL),
+    ('100a', '100A', NULL, '100t', '100 Academy', '100 Academy', NULL),
+    ('edg-y', 'EDGY', NULL, 'edg', 'EDG Youth Team', 'EDG Youth Team', NULL),
+    ('tl-c', 'TLC', NULL, 'tl', 'TL Challengers', 'TL Challengers', NULL)
+ON CONFLICT (team_id) DO UPDATE
+   SET team_code = EXCLUDED.team_code, home_league_id = EXCLUDED.home_league_id,
+       parent_team_id = EXCLUDED.parent_team_id, name = EXCLUDED.name, name_eng = EXCLUDED.name_eng,
+       name_since = COALESCE(EXCLUDED.name_since, t.name_since), updated_at = CURRENT_TIMESTAMP;
+
+-- 3. 인물 (person_id = 활동명 소문자. 이미 있으면 이름·실명·생년월일만 고친다)
 INSERT INTO app.person AS p (person_id, nick_name, real_name, birth_date, nationality)
 VALUES
-    -- Gen.G
-    ('ryu',       'Ryu',       '유상욱', DATE '1994-01-28', 'KR'),
-    ('lyn',       'Lyn',       '김다빈', NULL,              'KR'),
-    ('nova',      'Nova',      '박찬호', NULL,              'KR'),
-    ('kiin',      'Kiin',      '김기인', DATE '1999-05-28', 'KR'),
-    ('canyon',    'Canyon',    '김건부', DATE '2001-06-18', 'KR'),
-    ('chovy',     'Chovy',     '정지훈', DATE '2001-03-03', 'KR'),
-    ('ruler',     'Ruler',     '박재혁', DATE '1998-12-29', 'KR'),
-    ('duro',      'Duro',      '주민규', DATE '2002-02-04', 'KR'),
-    -- Hanwha Life Esports
-    ('homme',     'Homme',     '윤성영', NULL,              'KR'),
-    ('mowgli',    'Mowgli',    '이재하', DATE '1998-04-14', 'KR'),
-    ('sin',       'Sin',       '연형모', NULL,              'KR'),
-    ('zeus',      'Zeus',      '최우제', DATE '2004-01-31', 'KR'),
-    ('kanavi',    'Kanavi',    '서진혁', DATE '2000-11-02', 'KR'),
-    ('zeka',      'Zeka',      '김건우', DATE '2002-11-28', 'KR'),
-    ('gumayusi',  'Gumayusi',  '이민형', DATE '2002-02-06', 'KR'),
-    ('delight',   'Delight',   '유환중', DATE '2002-09-12', 'KR'),
-    -- T1
-    ('kkoma',     'kkOma',     '김정균', NULL,              'KR'),
-    ('tom',       'Tom',       '임재현', NULL,              'KR'),
-    ('mata',      'Mata',      '조세형', NULL,              'KR'),
-    ('doran',     'Doran',     '최현준', DATE '2000-07-22', 'KR'),
-    ('oner',      'Oner',      '문현준', DATE '2002-12-24', 'KR'),
-    ('faker',     'Faker',     '이상혁', DATE '1996-05-07', 'KR'),
-    ('peyz',      'Peyz',      '김수환', DATE '2005-12-05', 'KR'),
-    ('keria',     'Keria',     '류민석', DATE '2002-10-14', 'KR'),
-    -- kt Rolster
-    ('score',     'Score',     '고동빈', NULL,              'KR'),
-    ('museong',   'Museong',   '김무성', DATE '1997-10-09', 'KR'),
-    ('sonstar',   'Sonstar',   '손승익', NULL,              'KR'),
-    ('perfect',   'PerfecT',   '이승민', DATE '2004-05-17', 'KR'),
-    ('cuzz',      'Cuzz',      '문우찬', DATE '1999-10-30', 'KR'),
-    ('bdd',       'Bdd',       '곽보성', DATE '1999-03-01', 'KR'),
-    ('aiming',    'Aiming',    '김하람', DATE '2000-07-20', 'KR'),
-    ('ghost',     'Ghost',     '장용준', NULL,              'KR'),
-    ('pollu',     'Pollu',     '오동규', DATE '2006-01-07', 'KR'),
-    -- Dplus Kia
-    ('cvmax',     'cvMax',     '김대호', DATE '1990-07-07', 'KR'),
+    ('ryu', 'Ryu', '유상욱', DATE '1994-01-28', 'KR'),
+    ('lyn', 'Lyn', '김다빈', DATE '1996-08-25', 'KR'),
+    ('nova', 'Nova', '박찬호', DATE '1997-01-07', 'KR'),
+    ('kiin', 'Kiin', '김기인', DATE '1999-05-28', 'KR'),
+    ('canyon', 'Canyon', '김건부', DATE '2001-06-18', 'KR'),
+    ('chovy', 'Chovy', '정지훈', DATE '2001-03-03', 'KR'),
+    ('ruler', 'Ruler', '박재혁', DATE '1998-12-29', 'KR'),
+    ('duro', 'Duro', '주민규', DATE '2002-02-04', 'KR'),
+    ('homme', 'Homme', '윤성영', DATE '1985-12-02', 'KR'),
+    ('mowgli', 'Mowgli', '이재하', DATE '1998-04-14', 'KR'),
+    ('sin', 'Sin', '연형모', DATE '1991-12-12', 'KR'),
+    ('zeus', 'Zeus', '최우제', DATE '2004-01-31', 'KR'),
+    ('kanavi', 'Kanavi', '서진혁', DATE '2000-11-02', 'KR'),
+    ('zeka', 'Zeka', '김건우', DATE '2002-11-28', 'KR'),
+    ('gumayusi', 'Gumayusi', '이민형', DATE '2002-02-06', 'KR'),
+    ('delight', 'Delight', '유환중', DATE '2002-09-12', 'KR'),
+    ('kkoma', 'kkOma', '김정균', DATE '1985-12-23', 'KR'),
+    ('tom', 'Tom', '임재현', DATE '1995-05-22', 'KR'),
+    ('mata', 'Mata', '조세형', DATE '1994-02-27', 'KR'),
+    ('doran', 'Doran', '최현준', DATE '2000-07-22', 'KR'),
+    ('oner', 'Oner', '문현준', DATE '2002-12-24', 'KR'),
+    ('faker', 'Faker', '이상혁', DATE '1996-05-07', 'KR'),
+    ('peyz', 'Peyz', '김수환', DATE '2005-12-05', 'KR'),
+    ('keria', 'Keria', '류민석', DATE '2002-10-14', 'KR'),
+    ('score', 'Score', '고동빈', DATE '1992-07-08', 'KR'),
+    ('museong', 'Museong', '김무성', DATE '1997-10-09', 'KR'),
+    ('sonstar', 'Sonstar', '손승익', DATE '1994-08-31', 'KR'),
+    ('perfect', 'PerfecT', '이승민', DATE '2004-05-17', 'KR'),
+    ('cuzz', 'Cuzz', '문우찬', DATE '1999-10-30', 'KR'),
+    ('bdd', 'Bdd', '곽보성', DATE '1999-03-01', 'KR'),
+    ('aiming', 'Aiming', '김하람', DATE '2000-07-20', 'KR'),
+    ('ghost', 'Ghost', '장용준', DATE '1999-03-18', 'KR'),
+    ('pollu', 'Pollu', '오동규', DATE '2006-01-07', 'KR'),
+    ('cvmax', 'cvMax', '김대호', DATE '1990-07-07', 'KR'),
     ('poohmandu', 'PoohManDu', '이정현', DATE '1991-01-29', 'KR'),
-    ('hachani',   'Hachani',   '하승찬', DATE '1994-12-24', 'KR'),
-    ('siwoo',     'Siwoo',     '전시우', DATE '2007-11-24', 'KR'),
-    ('lucid',     'Lucid',     '최용혁', NULL,              'KR'),
-    ('showmaker', 'ShowMaker', '허수',   DATE '2000-07-22', 'KR'),
-    ('smash',     'Smash',     '신금재', DATE '2006-07-20', 'KR'),
-    ('career',    'Career',    '오형석', DATE '2004-08-29', 'KR'),
-    -- BNK FEARX
-    ('edo',       'Edo',       '박준석', NULL,              'KR'),
-    ('rather',    'Rather',    '신형섭', NULL,              'KR'),
-    ('lira',      'LirA',      '남태유', NULL,              'KR'),
-    ('clear',     'Clear',     '송현민', DATE '2002-12-19', 'KR'),
-    ('raptor',    'Raptor',    '전어진', DATE '2004-11-15', 'KR'),
-    ('vicla',     'VicLa',     '이대광', NULL,              'KR'),
-    ('daystar',   'Daystar',   '유지명', NULL,              'KR'),
-    ('diable',    'Diable',    '남대근', NULL,              'KR'),
-    ('kellin',    'Kellin',    '김형규', NULL,              'KR'),
-    -- Nongshim RedForce
-    ('dandy',     'DanDy',     '최인규', DATE '1994-01-03', 'KR'),
-    ('chelly',    'Chelly',    '박승진', NULL,              'KR'),
-    ('crazy',     'Crazy',     '김재희', NULL,              'KR'),
-    ('kingen',    'Kingen',    '황성훈', NULL,              'KR'),
-    ('sponge',    'Sponge',    '배영준', NULL,              'KR'),
-    ('scout',     'Scout',     '이예찬', NULL,              'KR'),
-    ('calix',     'Calix',     '선현빈', DATE '2007-03-22', 'KR'),
-    ('taeyoon',   'Taeyoon',   '김태윤', NULL,              'KR'),
-    ('lehends',   'Lehends',   '손시우', NULL,              'KR'),
-    -- KIWOOM DRX
-    ('joker',     'Joker',     '조재읍', NULL,              'KR'),
-    ('naehyun',   'NaeHyun',   '유내현', NULL,              'KR'),
-    ('rich',      'Rich',      '이재원', NULL,              'KR'),
-    ('willer',    'Willer',    '김정현', NULL,              'KR'),
-    ('vincenzo',  'Vincenzo',  '하승민', NULL,              'KR'),
-    ('ucal',      'Ucal',      '손우현', NULL,              'KR'),
-    ('jiwoo',     'Jiwoo',     '정지우', NULL,              'KR'),
-    ('andil',     'Andil',     '문관빈', DATE '2002-10-05', 'KR'),
-    -- DN SOOPers
-    ('odin',      'oDin',      '주영달', DATE '1987-07-15', 'KR'),
-    ('ggoong',    'Ggoong',    '유병준', NULL,              'KR'),
-    ('minit',     'Minit',     '양현민', NULL,              'KR'),
-    ('dudu',      'DuDu',      '이동주', DATE '2001-03-08', 'KR'),
-    ('pyosik',    'Pyosik',    '홍창현', NULL,              'KR'),
-    ('clozer',    'Clozer',    '이주현', NULL,              'KR'),
-    ('deokdam',   'deokdam',   '서대길', DATE '2000-02-25', 'KR'),
-    ('peter',     'Peter',     '정윤수', NULL,              'KR'),
-    ('life',      'Life',      '김정민', NULL,              'KR'),
-    -- HANJIN BRION
-    ('ssong',     'Ssong',     '김상수', DATE '1989-10-15', 'KR'),
-    ('duke',      'Duke',      '이호성', DATE '1994-12-19', 'KR'),
-    ('casting',   'Casting',   '신민제', NULL,              'KR'),
-    ('gideon',    'GIDEON',    '김민성', NULL,              'KR'),
-    ('roamer',    'Roamer',    '조우진', NULL,              'KR'),
-    ('fisher',    'Fisher',    '이정태', NULL,              'KR'),
-    ('teddy',     'Teddy',     '박진성', NULL,              'KR'),
-    ('namgung',   'Namgung',   '남궁성훈', NULL,            'KR')
+    ('hachani', 'Hachani', '하승찬', DATE '1994-12-24', 'KR'),
+    ('siwoo', 'Siwoo', '전시우', DATE '2007-11-24', 'KR'),
+    ('lucid', 'Lucid', '최용혁', DATE '2005-01-28', 'KR'),
+    ('showmaker', 'ShowMaker', '허수', DATE '2000-07-22', 'KR'),
+    ('smash', 'Smash', '신금재', DATE '2006-07-20', 'KR'),
+    ('career', 'Career', '오형석', DATE '2004-08-29', 'KR'),
+    ('edo', 'Edo', '박준석', DATE '1987-10-14', 'KR'),
+    ('rather', 'Rather', '신형섭', DATE '1996-11-26', 'KR'),
+    ('lira', 'LirA', '남태유', DATE '1995-01-15', 'KR'),
+    ('clear', 'Clear', '송현민', DATE '2002-12-19', 'KR'),
+    ('raptor', 'Raptor', '전어진', DATE '2004-11-15', 'KR'),
+    ('vicla', 'VicLa', '이대광', DATE '2003-11-27', 'KR'),
+    ('daystar', 'Daystar', '유지명', DATE '2003-09-23', 'KR'),
+    ('diable', 'Diable', '남대근', DATE '2007-10-17', 'KR'),
+    ('kellin', 'Kellin', '김형규', DATE '2001-02-01', 'KR'),
+    ('dandy', 'DanDy', '최인규', DATE '1994-01-03', 'KR'),
+    ('chelly', 'Chelly', '박승진', DATE '1996-11-01', 'KR'),
+    ('crazy', 'Crazy', '김재희', DATE '1996-09-20', 'KR'),
+    ('kingen', 'Kingen', '황성훈', DATE '2000-03-11', 'KR'),
+    ('sponge', 'Sponge', '배영준', DATE '2004-07-25', 'KR'),
+    ('scout', 'Scout', '이예찬', DATE '1998-03-14', 'KR'),
+    ('calix', 'Calix', '선현빈', DATE '2007-03-22', 'KR'),
+    ('taeyoon', 'Taeyoon', '김태윤', DATE '2002-06-02', 'KR'),
+    ('lehends', 'Lehends', '손시우', DATE '1998-12-24', 'KR'),
+    ('joker', 'Joker', '조재읍', DATE '1991-12-11', 'KR'),
+    ('naehyun', 'NaeHyun', '유내현', DATE '1996-02-07', 'KR'),
+    ('rich', 'Rich', '이재원', DATE '1998-02-16', 'KR'),
+    ('willer', 'Willer', '김정현', DATE '2003-04-24', 'KR'),
+    ('vincenzo', 'Vincenzo', '하승민', DATE '2004-04-03', 'KR'),
+    ('ucal', 'Ucal', '손우현', DATE '2001-01-30', 'KR'),
+    ('jiwoo', 'Jiwoo', '정지우', DATE '2004-03-20', 'KR'),
+    ('andil', 'Andil', '문관빈', DATE '2002-10-05', 'KR'),
+    ('odin', 'oDin', '주영달', DATE '1987-07-15', 'KR'),
+    ('ggoong', 'Ggoong', '유병준', DATE '1993-06-26', 'KR'),
+    ('minit', 'Minit', '양현민', DATE '1998-02-03', 'KR'),
+    ('dudu', 'DuDu', '이동주', DATE '2001-03-08', 'KR'),
+    ('pyosik', 'Pyosik', '홍창현', DATE '2000-03-12', 'KR'),
+    ('clozer', 'Clozer', '이주현', DATE '2003-07-27', 'KR'),
+    ('deokdam', 'deokdam', '서대길', DATE '2000-02-25', 'KR'),
+    ('peter', 'Peter', '정윤수', DATE '2003-04-28', 'KR'),
+    ('life', 'Life', '김정민', DATE '2000-07-07', 'KR'),
+    ('ssong', 'Ssong', '김상수', DATE '1989-10-15', 'KR'),
+    ('duke', 'Duke', '이호성', DATE '1994-12-19', 'KR'),
+    ('casting', 'Casting', '신민제', DATE '2003-10-30', 'KR'),
+    ('gideon', 'GIDEON', '김민성', DATE '2003-08-14', 'KR'),
+    ('roamer', 'Roamer', '조우진', DATE '2003-08-03', 'KR'),
+    ('fisher', 'Fisher', '이정태', DATE '2004-07-05', 'KR'),
+    ('teddy', 'Teddy', '박진성', DATE '1998-03-15', 'KR'),
+    ('namgung', 'Namgung', '남궁성훈', DATE '2003-10-04', 'KR')
 ON CONFLICT (person_id) DO UPDATE
-   SET nick_name   = EXCLUDED.nick_name,
-       real_name   = EXCLUDED.real_name,
-       birth_date  = COALESCE(EXCLUDED.birth_date, p.birth_date),
-       nationality = COALESCE(p.nationality, EXCLUDED.nationality),
-       updated_at  = CURRENT_TIMESTAMP;
+   SET nick_name = EXCLUDED.nick_name, real_name = EXCLUDED.real_name,
+       birth_date = COALESCE(EXCLUDED.birth_date, p.birth_date),
+       nationality = COALESCE(p.nationality, EXCLUDED.nationality), updated_at = CURRENT_TIMESTAMP;
 
--- -------------------------------------------------------------------------------------
--- 4. 계약 (같은 사람·팀·시작일이 이미 있으면 넣지 않는다)
--- -------------------------------------------------------------------------------------
+-- 4. 계약 — 사람별 시간순. 같은 사람·팀·시작일이 이미 있으면 넣지 않는다.
 INSERT INTO app.esports_contract (person_id, team_id, role, position, contract_type, start_date, end_date, note)
 SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date::DATE, v.end_date::DATE, v.note
   FROM (VALUES
-    -- Gen.G — 감독 Ryu, 코치 Lyn·Nova
-    ('ryu',       'gen', 'HEAD_COACH', NULL,  'SIGN',    '2025-11-18', '2028-11-20', NULL),
-    ('lyn',       'gen', 'COACH',      NULL,  'SIGN',    '2025-11-28', '2026-11-17', '입단일 미확인 — 2025-11-28 재계약 발표일로 대신'),
-    ('nova',      'gen', 'COACH',      NULL,  'SIGN',    '2025-12-23', '2026-11-17', NULL),
-    ('kiin',      'gen', 'PLAYER',     'TOP', 'SIGN',    '2023-11-29', '2026-11-17', NULL),
-    ('canyon',    'gen', 'PLAYER',     'JGL', 'SIGN',    '2023-11-29', '2026-11-17', NULL),
-    ('chovy',     'gen', 'PLAYER',     'MID', 'SIGN',    '2021-11-24', '2027-11-15', NULL),
-    ('ruler',     'gen', 'PLAYER',     'AD',  'SIGN',    '2024-11-20', '2027-11-15', NULL),
-    ('duro',      'gen', 'PLAYER',     'SPT', 'SIGN',    '2024-11-20', '2027-11-15', NULL),
-    -- Hanwha Life Esports — 감독 Homme, 코치 Mowgli·Sin
-    ('homme',     'hle', 'HEAD_COACH', NULL,  'SIGN',    '2025-11-27', '2026-11-17', NULL),
-    ('mowgli',    'hle', 'COACH',      NULL,  'SIGN',    '2022-11-30', '2027-11-15', NULL),
-    ('sin',       'hle', 'COACH',      NULL,  'SIGN',    '2025-12-15', '2026-11-17', NULL),
-    ('zeus',      'hle', 'PLAYER',     'TOP', 'SIGN',    '2024-11-19', '2026-11-17', NULL),
-    ('kanavi',    'hle', 'PLAYER',     'JGL', 'SIGN',    '2025-11-23', '2026-11-19', NULL),
-    ('zeka',      'hle', 'PLAYER',     'MID', 'SIGN',    '2022-11-25', '2027-11-15', NULL),
-    ('gumayusi',  'hle', 'PLAYER',     'AD',  'SIGN',    '2025-11-23', '2027-11-15', NULL),
-    ('delight',   'hle', 'PLAYER',     'SPT', 'SIGN',    '2023-11-22', '2027-11-15', NULL),
-    -- T1 — 감독 kkOma, 코치 Tom·Mata
-    ('kkoma',     't1',  'HEAD_COACH', NULL,  'SIGN',    '2023-11-21', '2026-11-17', NULL),
-    ('tom',       't1',  'COACH',      NULL,  'SIGN',    '2022-11-28', '2026-11-17', NULL),
-    ('mata',      't1',  'COACH',      NULL,  'SIGN',    '2024-11-22', '2026-11-17', NULL),
-    ('doran',     't1',  'PLAYER',     'TOP', 'SIGN',    '2024-11-19', '2026-11-17', NULL),
-    ('oner',      't1',  'PLAYER',     'JGL', 'SIGN',    '2020-12-02', '2026-11-17', NULL),
-    ('faker',     't1',  'PLAYER',     'MID', 'SIGN',    '2013-02-13', '2029-11-19', NULL),
-    ('peyz',      't1',  'PLAYER',     'AD',  'SIGN',    '2025-11-19', '2028-11-21', NULL),
-    ('keria',     't1',  'PLAYER',     'SPT', 'SIGN',    '2020-11-18', '2026-11-17', NULL),
-    -- kt Rolster — 감독 Score, 코치 Museong·Sonstar. 서포터 Ghost·Pollu 둘
-    ('score',     'kt',  'HEAD_COACH', NULL,  'SIGN',    '2024-11-21', '2026-11-17', NULL),
-    ('museong',   'kt',  'COACH',      NULL,  'SIGN',    '2023-12-01', '2026-11-17', NULL),
-    ('sonstar',   'kt',  'COACH',      NULL,  'SIGN',    '2024-11-21', '2026-11-17', NULL),
-    ('perfect',   'kt',  'PLAYER',     'TOP', 'SIGN',    '2023-12-01', '2026-11-17', NULL),
-    ('cuzz',      'kt',  'PLAYER',     'JGL', 'SIGN',    '2024-11-21', '2026-11-17', NULL),
-    ('bdd',       'kt',  'PLAYER',     'MID', 'SIGN',    '2022-11-23', '2026-11-17', NULL),
-    ('aiming',    'kt',  'PLAYER',     'AD',  'SIGN',    '2025-11-20', '2026-11-17', NULL),
-    ('ghost',     'kt',  'PLAYER',     'SPT', 'SIGN',    '2025-11-19', '2026-11-17', NULL),
-    ('pollu',     'kt',  'PLAYER',     'SPT', 'SIGN',    '2025-11-19', '2026-11-16', NULL),
-    -- Dplus Kia — 감독 cvMax(코치로 합류 후 승격), 코치 PoohManDu·Hachani
-    ('cvmax',     'dk',  'COACH',      NULL,  'SIGN',    '2025-06-18', '2025-11-17', '코치로 합류'),
-    ('cvmax',     'dk',  'HEAD_COACH', NULL,  'RENEWAL', '2025-11-18', '2026-11-17', '감독 승격 재계약'),
-    ('poohmandu', 'dk',  'COACH',      NULL,  'SIGN',    '2024-11-13', '2026-11-17', NULL),
-    ('hachani',   'dk',  'COACH',      NULL,  'SIGN',    '2024-11-13', '2026-11-17', NULL),
-    ('siwoo',     'dk',  'PLAYER',     'TOP', 'SIGN',    '2024-11-21', '2026-11-20', NULL),
-    ('lucid',     'dk',  'PLAYER',     'JGL', 'SIGN',    '2023-11-23', '2026-11-17', NULL),
-    ('showmaker', 'dk',  'PLAYER',     'MID', 'SIGN',    '2017-11-19', '2026-11-17', NULL),
-    ('smash',     'dk',  'PLAYER',     'AD',  'SIGN',    '2025-11-21', '2026-11-17', NULL),
-    ('career',    'dk',  'PLAYER',     'SPT', 'SIGN',    '2025-11-21', '2026-11-23', NULL),
-    -- BNK FEARX — 감독 Edo, 코치 Rather·LirA. 미드 VicLa·Daystar 둘
-    ('edo',       'bfx', 'HEAD_COACH', NULL,  'SIGN',    '2025-11-19', '2026-11-17', NULL),
-    ('rather',    'bfx', 'COACH',      NULL,  'SIGN',    '2025-11-20', '2026-11-17', NULL),
-    ('lira',      'bfx', 'COACH',      NULL,  'SIGN',    '2025-11-25', '2026-11-17', NULL),
-    ('clear',     'bfx', 'PLAYER',     'TOP', 'SIGN',    '2023-07-08', '2026-11-17', NULL),
-    ('raptor',    'bfx', 'PLAYER',     'JGL', 'SIGN',    '2024-06-10', '2026-11-17', NULL),
-    ('vicla',     'bfx', 'PLAYER',     'MID', 'SIGN',    '2024-11-22', '2026-11-17', NULL),
-    ('daystar',   'bfx', 'PLAYER',     'MID', 'SIGN',    '2025-11-13', '2026-11-17', NULL),
-    ('diable',    'bfx', 'PLAYER',     'AD',  'SIGN',    '2024-11-20', '2026-11-17', NULL),
-    ('kellin',    'bfx', 'PLAYER',     'SPT', 'SIGN',    '2024-11-21', '2026-11-17', NULL),
-    -- Nongshim RedForce — 감독 DanDy, 코치 Chelly·Crazy. 미드 Scout·Calix 둘
-    ('dandy',     'ns',  'HEAD_COACH', NULL,  'SIGN',    '2025-11-19', '2027-11-15', NULL),
-    ('chelly',    'ns',  'COACH',      NULL,  'SIGN',    '2026-01-14', NULL,         '입단일·만료일 미확인 — 2026 LCK 컵 개막일로 대신'),
-    ('crazy',     'ns',  'COACH',      NULL,  'SIGN',    '2024-11-22', '2026-11-17', NULL),
-    ('kingen',    'ns',  'PLAYER',     'TOP', 'SIGN',    '2024-11-22', '2026-11-17', NULL),
-    ('sponge',    'ns',  'PLAYER',     'JGL', 'SIGN',    '2025-11-19', '2026-11-17', NULL),
-    ('scout',     'ns',  'PLAYER',     'MID', 'SIGN',    '2025-11-21', '2026-11-17', NULL),
-    ('calix',     'ns',  'PLAYER',     'MID', 'SIGN',    '2025-04-16', '2026-11-17', NULL),
-    ('taeyoon',   'ns',  'PLAYER',     'AD',  'SIGN',    '2025-11-19', '2026-11-17', NULL),
-    ('lehends',   'ns',  'PLAYER',     'SPT', 'SIGN',    '2024-11-22', '2026-11-17', NULL),
-    -- KIWOOM DRX — 감독 Joker, 코치 NaeHyun. 정글 Willer·Vincenzo 둘
-    ('joker',     'drx', 'HEAD_COACH', NULL,  'SIGN',    '2025-11-19', '2026-11-17', NULL),
-    ('naehyun',   'drx', 'COACH',      NULL,  'SIGN',    '2025-11-19', '2026-11-17', NULL),
-    ('rich',      'drx', 'PLAYER',     'TOP', 'SIGN',    '2024-11-22', '2026-11-17', NULL),
-    ('willer',    'drx', 'PLAYER',     'JGL', 'SIGN',    '2025-11-19', '2026-11-17', NULL),
-    ('vincenzo',  'drx', 'PLAYER',     'JGL', 'SIGN',    '2025-11-18', '2026-11-17', NULL),
-    ('ucal',      'drx', 'PLAYER',     'MID', 'SIGN',    '2025-12-04', '2026-11-17', NULL),
-    ('jiwoo',     'drx', 'PLAYER',     'AD',  'SIGN',    '2025-11-18', '2026-11-17', NULL),
-    ('andil',     'drx', 'PLAYER',     'SPT', 'SIGN',    '2024-11-26', '2026-11-17', NULL),
-    -- DN SOOPers — 총감독 oDin, 수석코치 Ggoong, 코치 Minit. 서포터 Peter·Life 둘
-    ('odin',      'dn',  'HEAD_COACH', NULL,  'SIGN',    '2025-07-04', '2026-11-17', '총감독'),
-    ('ggoong',    'dn',  'COACH',      NULL,  'SIGN',    '2025-11-18', '2026-11-17', '수석코치'),
-    ('minit',     'dn',  'COACH',      NULL,  'SIGN',    '2025-11-18', '2026-11-17', NULL),
-    ('dudu',      'dn',  'PLAYER',     'TOP', 'SIGN',    '2022-12-01', '2026-11-17', NULL),
-    ('pyosik',    'dn',  'PLAYER',     'JGL', 'SIGN',    '2024-11-19', '2026-11-17', NULL),
-    ('clozer',    'dn',  'PLAYER',     'MID', 'SIGN',    '2025-11-21', '2026-11-17', NULL),
-    ('deokdam',   'dn',  'PLAYER',     'AD',  'SIGN',    '2025-11-20', '2027-11-15', NULL),
-    ('peter',     'dn',  'PLAYER',     'SPT', 'SIGN',    '2025-11-20', '2026-11-17', NULL),
-    ('life',      'dn',  'PLAYER',     'SPT', 'SIGN',    '2024-11-19', '2026-11-17', NULL),
-    -- HANJIN BRION — 감독 Ssong, 코치 Duke(감독으로 합류 후 코치 전환). 미드 Roamer·Fisher 둘
-    ('ssong',     'bro', 'HEAD_COACH', NULL,  'SIGN',    '2025-11-19', '2027-11-15', NULL),
-    ('duke',      'bro', 'HEAD_COACH', NULL,  'SIGN',    '2025-06-19', '2025-11-16', '감독으로 합류'),
-    ('duke',      'bro', 'COACH',      NULL,  'RENEWAL', '2025-11-17', '2026-11-17', '코치 전환 재계약'),
-    ('casting',   'bro', 'PLAYER',     'TOP', 'SIGN',    '2025-11-21', '2026-11-17', NULL),
-    ('gideon',    'bro', 'PLAYER',     'JGL', 'SIGN',    '2025-11-21', '2026-11-17', NULL),
-    ('roamer',    'bro', 'PLAYER',     'MID', 'SIGN',    '2025-12-29', '2026-11-17', NULL),
-    ('fisher',    'bro', 'PLAYER',     'MID', 'SIGN',    '2025-11-22', NULL,         '계약 만료일 미확인'),
-    ('teddy',     'bro', 'PLAYER',     'AD',  'SIGN',    '2025-11-20', '2026-11-17', NULL),
-    ('namgung',   'bro', 'PLAYER',     'SPT', 'SIGN',    '2025-11-22', '2026-11-17', NULL)
+    -- Ryu
+    ('ryu', 'kt', 'PLAYER', 'MID', 'SIGN', '2012-10-10', '2014-08-01', '당시 kt Rolster Bullets'),
+    ('ryu', 'mil', 'PLAYER', 'MID', 'SIGN', '2014-10-25', '2014-12-14', NULL),
+    ('ryu', 'roc', 'PLAYER', 'MID', 'SIGN', '2014-12-19', '2014-12-21', NULL),
+    ('ryu', 'h2k', 'PLAYER', 'MID', 'SIGN', '2015-01-10', '2016-12-01', '당시 H2k Gaming'),
+    ('ryu', 'p1', 'PLAYER', 'MID', 'SIGN', '2016-12-08', '2017-11-21', NULL),
+    ('ryu', '100t', 'PLAYER', 'MID', 'SIGN', '2017-11-23', '2018-11-21', NULL),
+    ('ryu', '100t', 'COACH', NULL, 'SIGN', '2018-11-22', '2019-05-16', NULL),
+    ('ryu', '100a', 'PLAYER', 'MID', 'SIGN', '2019-05-17', '2019-06-14', NULL),
+    ('ryu', '100t', 'PLAYER', 'MID', 'SIGN', '2019-06-15', '2019-11-19', NULL),
+    ('ryu', 'bfx-y', 'COACH', NULL, 'SIGN', '2022-07-11', '2022-10-16', '당시 LSB Challengers'),
+    ('ryu', 'bfx', 'HEAD_COACH', NULL, 'SIGN', '2022-10-17', '2025-11-17', NULL),
+    ('ryu', 'gen', 'HEAD_COACH', NULL, 'SIGN', '2025-11-18', '2028-11-20', NULL),
+    -- Lyn
+    ('lyn', 'hungry', 'PLAYER', 'JGL', 'SIGN', '2015-03-09', '2015-04-16', NULL),
+    ('lyn', 'stardust', 'PLAYER', 'JGL', 'SIGN', '2016-01-17', '2016-05-25', NULL),
+    ('lyn', 'vsg', 'COACH', NULL, 'SIGN', '2018-12-13', '2019-09-30', NULL),
+    ('lyn', 'gen-a', 'COACH', NULL, 'SIGN', '2020-03-31', '2020-11-16', '당시 GEN Academy'),
+    ('lyn', 'gen', 'COACH', NULL, 'SIGN', '2020-11-17', '2021-11-18', NULL),
+    ('lyn', 'fpx', 'COACH', NULL, 'SIGN', '2022-03-08', '2022-11-23', NULL),
+    ('lyn', 'bfx', 'COACH', NULL, 'SIGN', '2022-12-06', '2023-11-21', '당시 Liiv SANDBOX'),
+    ('lyn', 'gen', 'COACH', NULL, 'SIGN', '2024-12-01', '2026-11-17', NULL),
+    -- Nova
+    ('nova', 'jag', 'PLAYER', 'SPT', 'SIGN', '2018-05-09', '2019-10-31', NULL),
+    ('nova', 'srb', 'PLAYER', 'SPT', 'SIGN', '2019-12-05', '2020-04-30', NULL),
+    ('nova', 'bfx-y', 'COACH', NULL, 'SIGN', '2020-07-23', '2020-11-16', '당시 SANDBOX Academy'),
+    ('nova', 'bfx-y', 'COACH', NULL, 'SIGN', '2020-11-17', '2022-11-22', '당시 LSB Challengers'),
+    ('nova', 'gen-a', 'COACH', NULL, 'SIGN', '2022-12-15', '2023-11-20', NULL),
+    ('nova', 'gen', 'COACH', NULL, 'SIGN', '2025-12-23', '2026-11-17', NULL),
+    -- Kiin
+    ('kiin', 'ever8', 'PLAYER', 'TOP', 'SIGN', '2017-06-28', '2017-12-15', NULL),
+    ('kiin', 'dn', 'PLAYER', 'TOP', 'SIGN', '2017-12-19', '2022-11-22', '당시 KWANGDONG FREECS'),
+    ('kiin', 'kt', 'PLAYER', 'TOP', 'SIGN', '2022-11-23', '2023-11-21', NULL),
+    ('kiin', 'gen', 'PLAYER', 'TOP', 'SIGN', '2023-11-29', '2026-11-17', NULL),
+    -- Canyon
+    ('canyon', 'dk', 'PLAYER', 'JGL', 'SIGN', '2018-09-13', '2023-11-21', '당시 Dplus KIA'),
+    ('canyon', 'gen', 'PLAYER', 'JGL', 'SIGN', '2023-11-29', '2026-11-17', NULL),
+    -- Chovy
+    ('chovy', 'griffin', 'PLAYER', 'MID', 'SIGN', '2018-03-07', '2019-11-25', NULL),
+    ('chovy', 'drx', 'PLAYER', 'MID', 'SIGN', '2019-12-04', '2020-11-17', '당시 DRX'),
+    ('chovy', 'hle', 'PLAYER', 'MID', 'SIGN', '2020-11-24', '2021-11-15', NULL),
+    ('chovy', 'gen', 'PLAYER', 'MID', 'SIGN', '2021-11-24', '2027-11-15', NULL),
+    -- Ruler
+    ('ruler', 'stardust', 'PLAYER', 'AD', 'SIGN', '2016-01-18', '2016-05-16', NULL),
+    ('ruler', 'gen', 'PLAYER', 'AD', 'SIGN', '2016-05-17', '2022-11-10', NULL),
+    ('ruler', 'jdg', 'PLAYER', 'AD', 'SIGN', '2022-12-09', '2024-10-27', '당시 JDG Intel Esports'),
+    ('ruler', 'gen', 'PLAYER', 'AD', 'SIGN', '2024-11-20', '2027-11-15', NULL),
+    -- Duro
+    ('duro', 'bfx-y', 'PLAYER', 'SPT', 'SIGN', '2021-07-15', '2021-12-06', '당시 LSB Academy'),
+    ('duro', 'bfx-y', 'PLAYER', 'SPT', 'SIGN', '2021-12-07', '2022-12-07', '당시 LSB Challengers'),
+    ('duro', 'hle-c', 'PLAYER', 'SPT', 'SIGN', '2022-12-08', '2023-11-21', NULL),
+    ('duro', 'bfx-y', 'PLAYER', 'SPT', 'SIGN', '2023-11-24', '2024-06-29', NULL),
+    ('duro', 'bfx', 'PLAYER', 'SPT', 'SIGN', '2024-06-30', '2024-11-19', '당시 BNK FearX'),
+    ('duro', 'gen', 'PLAYER', 'SPT', 'SIGN', '2024-11-20', '2027-11-15', NULL),
+    -- Homme
+    ('homme', 'mvp', 'PLAYER', 'TOP', 'SIGN', '2012-05-07', '2013-09-06', NULL),
+    ('homme', 'gen', 'PLAYER', 'TOP', 'SIGN', '2013-09-07', '2014-02-04', '당시 Samsung Galaxy Ozone'),
+    ('homme', 'gen', 'COACH', NULL, 'SIGN', '2014-02-05', '2014-11-17', '당시 Samsung Galaxy White'),
+    ('homme', 'vg', 'COACH', NULL, 'SIGN', '2014-12-08', '2016-12-17', NULL),
+    ('homme', 'we', 'COACH', NULL, 'SIGN', '2016-12-18', '2017-11-28', NULL),
+    ('homme', 'jdg', 'HEAD_COACH', NULL, 'SIGN', '2018-05-23', '2020-11-03', NULL),
+    ('homme', 'jdg', 'HEAD_COACH', NULL, 'SIGN', '2021-12-29', '2023-11-29', '당시 JDG Intel Esports Club'),
+    ('homme', 'tes', 'HEAD_COACH', NULL, 'SIGN', '2024-12-10', '2025-11-26', NULL),
+    ('homme', 'hle', 'HEAD_COACH', NULL, 'SIGN', '2025-11-27', '2026-11-17', NULL),
+    -- Mowgli
+    ('mowgli', 'dn', 'PLAYER', 'JGL', 'SIGN', '2016-12-15', '2018-11-20', '당시 Afreeca Freecs'),
+    ('mowgli', 'vit', 'PLAYER', 'JGL', 'SIGN', '2018-11-28', '2020-11-17', NULL),
+    ('mowgli', 't1-a', 'PLAYER', 'JGL', 'SIGN', '2020-12-09', '2021-11-16', '당시 T1 Challengers'),
+    ('mowgli', 'drx', 'COACH', NULL, 'SIGN', '2021-12-04', '2022-11-22', '당시 DRX'),
+    ('mowgli', 'hle', 'COACH', NULL, 'SIGN', '2022-11-30', '2027-11-15', NULL),
+    -- Sin
+    ('sin', 'jag', 'PLAYER', 'JGL', 'SIGN', '2013-02-15', '2013-08-28', '당시 Jin Air Stealth'),
+    ('sin', 'jag', 'PLAYER', 'JGL', 'SIGN', '2013-10-18', '2014-01-22', '당시 Jin Air Falcons'),
+    ('sin', 'najin', 'PLAYER', 'JGL', 'SIGN', '2014-02-05', '2014-03-18', '당시 NaJin Black Sword'),
+    ('sin', 'we', 'PLAYER', 'JGL', 'SIGN', '2014-06-13', '2014-08-22', '당시 World Elite'),
+    ('sin', 'master3', 'COACH', NULL, 'SIGN', '2015-01-01', '2016-05-18', NULL),
+    ('sin', 'drx', 'COACH', NULL, 'SIGN', '2017-11-26', '2018-12-06', '당시 KING-ZONE DragonX'),
+    ('sin', 'dn', 'COACH', NULL, 'SIGN', '2019-12-05', '2020-11-04', '당시 Afreeca Freecs'),
+    ('sin', 'rng', 'COACH', NULL, 'SIGN', '2023-02-03', '2023-12-12', NULL),
+    ('sin', 'fpx', 'HEAD_COACH', NULL, 'SIGN', '2023-12-14', '2024-11-19', NULL),
+    ('sin', 'jdg', 'COACH', NULL, 'SIGN', '2024-12-10', '2025-03-20', '당시 JDG Esports'),
+    ('sin', 'jdg', 'HEAD_COACH', NULL, 'SIGN', '2025-04-20', '2025-07-13', '당시 JDG Esports'),
+    ('sin', 'jdg', 'COACH', NULL, 'SIGN', '2025-07-14', '2025-12-14', '당시 JDG Esports'),
+    ('sin', 'hle', 'COACH', NULL, 'SIGN', '2025-12-15', '2026-11-17', NULL),
+    -- Zeus
+    ('zeus', 't1-a', 'PLAYER', 'TOP', 'SIGN', '2019-12-08', '2020-11-25', '당시 T1 Rookies'),
+    ('zeus', 't1', 'PLAYER', 'TOP', 'SIGN', '2020-11-26', '2024-11-18', NULL),
+    ('zeus', 'hle', 'PLAYER', 'TOP', 'SIGN', '2024-11-19', '2026-11-17', NULL),
+    -- Kanavi
+    ('kanavi', 'griffin', 'PLAYER', 'JGL', 'SIGN', '2019-02-19', '2019-11-27', NULL),
+    ('kanavi', 'jdg', 'PLAYER', 'JGL', 'LOAN', '2019-05-23', '2019-11-28', NULL),
+    ('kanavi', 'jdg', 'PLAYER', 'JGL', 'SIGN', '2019-11-28', '2024-12-09', '당시 JDG Intel Esports'),
+    ('kanavi', 'tes', 'PLAYER', 'JGL', 'SIGN', '2024-12-10', '2025-11-22', NULL),
+    ('kanavi', 'hle', 'PLAYER', 'JGL', 'SIGN', '2025-11-23', '2026-11-19', NULL),
+    -- Zeka
+    ('zeka', 'kt', 'PLAYER', 'MID', 'SIGN', '2019-05-06', '2019-11-20', NULL),
+    ('zeka', 'vg', 'PLAYER', 'MID', 'SIGN', '2019-12-17', '2020-11-17', NULL),
+    ('zeka', 'blg', 'PLAYER', 'MID', 'SIGN', '2020-12-16', '2021-11-18', '당시 Bilibili Gaming Pingan Bank'),
+    ('zeka', 'drx', 'PLAYER', 'MID', 'SIGN', '2021-12-04', '2022-11-22', '당시 DRX'),
+    ('zeka', 'hle', 'PLAYER', 'MID', 'SIGN', '2022-11-25', '2027-11-15', NULL),
+    -- Gumayusi
+    ('gumayusi', 't1-a', 'PLAYER', 'AD', 'SIGN', '2018-12-28', '2019-11-25', '당시 T1 Rookies'),
+    ('gumayusi', 't1', 'PLAYER', 'AD', 'SIGN', '2019-11-26', '2025-11-17', NULL),
+    ('gumayusi', 'hle', 'PLAYER', 'AD', 'SIGN', '2025-11-23', '2027-11-15', NULL),
+    -- Delight
+    ('delight', 't1-a', 'PLAYER', 'SPT', 'SIGN', '2020-09-06', '2020-12-03', '당시 T1 Rookies'),
+    ('delight', 'bro', 'PLAYER', 'SPT', 'SIGN', '2020-12-04', '2022-11-21', '당시 Fredit BRION'),
+    ('delight', 'gen', 'PLAYER', 'SPT', 'SIGN', '2022-11-23', '2023-11-21', NULL),
+    ('delight', 'hle', 'PLAYER', 'SPT', 'SIGN', '2023-11-22', '2027-11-15', NULL),
+    -- kkOma
+    ('kkoma', 't1', 'COACH', NULL, 'SIGN', '2012-12-13', '2017-11-23', '당시 SK telecom T1'),
+    ('kkoma', 't1', 'HEAD_COACH', NULL, 'SIGN', '2017-11-24', '2019-11-19', '당시 SK telecom T1'),
+    ('kkoma', 'vg', 'HEAD_COACH', NULL, 'SIGN', '2019-12-17', '2020-09-10', NULL),
+    ('kkoma', 'dk', 'HEAD_COACH', NULL, 'SIGN', '2020-11-13', '2021-12-12', '당시 DWG KIA'),
+    ('kkoma', 'dk', 'HEAD_COACH', NULL, 'SIGN', '2021-12-13', '2022-11-16', '당시 DWG KIA · 총감독'),
+    ('kkoma', 't1', 'HEAD_COACH', NULL, 'SIGN', '2023-11-21', '2026-11-17', NULL),
+    -- Tom
+    ('tom', 't1', 'PLAYER', 'JGL', 'SIGN', '2015-02-25', '2015-11-25', '당시 SK telecom T1'),
+    ('tom', 'qg', 'PLAYER', 'JGL', 'SIGN', '2016-01-15', '2016-02-08', NULL),
+    ('tom', 'snake', 'PLAYER', 'JGL', 'SIGN', '2016-02-09', '2016-04-15', NULL),
+    ('tom', 'banplz', 'COACH', NULL, 'SIGN', '2017-04-14', '2017-04-17', '당시 BPZ'),
+    ('tom', 'gen', 'COACH', NULL, 'SIGN', '2019-12-20', '2020-11-11', NULL),
+    ('tom', 'psg', 'COACH', NULL, 'SIGN', '2021-12-31', '2022-09-27', NULL),
+    ('tom', 't1', 'COACH', NULL, 'SIGN', '2022-11-28', '2023-07-07', NULL),
+    ('tom', 't1', 'HEAD_COACH', NULL, 'SIGN', '2023-07-08', '2023-11-20', '감독 대행'),
+    ('tom', 't1', 'COACH', NULL, 'SIGN', '2023-11-21', '2026-03-22', NULL),
+    ('tom', 't1', 'HEAD_COACH', NULL, 'SIGN', '2026-03-23', '2026-11-16', '감독 대행'),
+    -- Mata
+    ('mata', 'mvp', 'PLAYER', 'SPT', 'SIGN', '2013-02-13', '2013-09-06', NULL),
+    ('mata', 'gen', 'PLAYER', 'SPT', 'SIGN', '2013-09-07', '2014-10-25', '당시 Samsung Galaxy White'),
+    ('mata', 'vg', 'PLAYER', 'SPT', 'SIGN', '2014-11-27', '2015-12-04', NULL),
+    ('mata', 'rng', 'PLAYER', 'SPT', 'SIGN', '2015-12-05', '2016-11-15', NULL),
+    ('mata', 'kt', 'PLAYER', 'SPT', 'SIGN', '2016-12-05', '2018-11-13', NULL),
+    ('mata', 't1', 'PLAYER', 'SPT', 'SIGN', '2018-11-26', '2019-11-18', '당시 SK telecom T1'),
+    ('mata', 'rng', 'HEAD_COACH', NULL, 'SIGN', '2019-12-16', '2020-12-17', NULL),
+    ('mata', 'gen', 'COACH', NULL, 'SIGN', '2023-11-29', '2024-02-20', NULL),
+    ('mata', 'gen', 'COACH', NULL, 'SIGN', '2024-02-21', '2024-11-19', '플레잉 코치'),
+    ('mata', 't1', 'COACH', NULL, 'SIGN', '2024-11-22', '2026-11-17', NULL),
+    -- Doran
+    ('doran', 'griffin', 'PLAYER', 'TOP', 'SIGN', '2018-12-19', '2019-11-25', NULL),
+    ('doran', 'drx', 'PLAYER', 'TOP', 'SIGN', '2019-12-04', '2020-11-17', '당시 DRX'),
+    ('doran', 'kt', 'PLAYER', 'TOP', 'SIGN', '2020-11-25', '2021-11-17', NULL),
+    ('doran', 'gen', 'PLAYER', 'TOP', 'SIGN', '2021-11-23', '2023-11-21', NULL),
+    ('doran', 'hle', 'PLAYER', 'TOP', 'SIGN', '2023-11-24', '2024-11-18', NULL),
+    ('doran', 't1', 'PLAYER', 'TOP', 'SIGN', '2024-11-19', '2026-11-17', NULL),
+    -- Oner
+    ('oner', 't1-a', 'PLAYER', 'JGL', 'SIGN', '2020-03-13', '2020-12-01', '당시 T1 Rookies'),
+    ('oner', 't1', 'PLAYER', 'JGL', 'SIGN', '2020-12-02', '2026-11-17', NULL),
+    -- Faker
+    ('faker', 't1', 'PLAYER', 'MID', 'SIGN', '2013-02-13', '2029-11-19', NULL),
+    -- Peyz
+    ('peyz', 'gen-a', 'PLAYER', 'AD', 'SIGN', '2020-08-02', '2021-12-01', '당시 GEN Academy'),
+    ('peyz', 'gen-a', 'PLAYER', 'AD', 'SIGN', '2021-12-02', '2022-11-22', '당시 GEN Challengers'),
+    ('peyz', 'gen', 'PLAYER', 'AD', 'SIGN', '2022-11-23', '2024-11-19', NULL),
+    ('peyz', 'jdg', 'PLAYER', 'AD', 'SIGN', '2024-12-07', '2025-11-18', '당시 JDG Esports'),
+    ('peyz', 't1', 'PLAYER', 'AD', 'SIGN', '2025-11-19', '2028-11-21', NULL),
+    -- Keria
+    ('keria', 'drx', 'PLAYER', 'SPT', 'SIGN', '2018-08-28', '2020-11-17', '당시 DRX'),
+    ('keria', 't1', 'PLAYER', 'SPT', 'SIGN', '2020-11-18', '2026-11-17', NULL),
+    -- Score
+    ('score', 'kt', 'PLAYER', 'JGL', 'SIGN', '2012-10-10', '2019-11-19', NULL),
+    ('score', 'gen', 'HEAD_COACH', NULL, 'SIGN', '2021-11-25', '2023-11-22', NULL),
+    ('score', 'kt', 'HEAD_COACH', NULL, 'SIGN', '2024-11-21', '2026-11-17', NULL),
+    -- Museong
+    ('museong', 'gen', 'COACH', NULL, 'SIGN', '2021-11-25', '2023-11-21', NULL),
+    ('museong', 'kt', 'COACH', NULL, 'SIGN', '2023-12-01', '2026-11-17', NULL),
+    -- Sonstar
+    ('sonstar', 'kt', 'PLAYER', 'AD', 'SIGN', '2013-05-31', '2013-10-05', '당시 kt Rolster Arrows'),
+    ('sonstar', 'drx', 'PLAYER', 'AD', 'SIGN', '2014-05-28', '2015-12-05', '당시 Longzhu IM'),
+    ('sonstar', 'gia', 'PLAYER', 'AD', 'SIGN', '2016-02-29', '2016-10-07', NULL),
+    ('sonstar', 'gia', 'COACH', NULL, 'SIGN', '2017-01-19', '2017-05-06', NULL),
+    ('sonstar', 'aurora', 'COACH', NULL, 'SIGN', '2017-05-14', '2017-11-07', NULL),
+    ('sonstar', 'kt', 'COACH', NULL, 'SIGN', '2017-12-06', '2019-11-15', NULL),
+    ('sonstar', 'kt-c', 'COACH', NULL, 'SIGN', '2023-01-05', '2024-11-20', NULL),
+    ('sonstar', 'kt', 'COACH', NULL, 'SIGN', '2024-11-21', '2026-11-17', NULL),
+    -- PerfecT
+    ('perfect', 'kt-c', 'PLAYER', 'TOP', 'SIGN', '2020-10-07', '2021-12-06', '당시 KT Academy'),
+    ('perfect', 'kt-c', 'PLAYER', 'TOP', 'SIGN', '2021-12-07', '2023-11-30', NULL),
+    ('perfect', 'kt', 'PLAYER', 'TOP', 'SIGN', '2023-12-01', '2026-11-17', NULL),
+    -- Cuzz
+    ('cuzz', 'drx', 'PLAYER', 'JGL', 'SIGN', '2016-11-30', '2019-11-17', '당시 KING-ZONE DragonX'),
+    ('cuzz', 't1', 'PLAYER', 'JGL', 'SIGN', '2019-11-21', '2021-11-16', NULL),
+    ('cuzz', 'kt', 'PLAYER', 'JGL', 'SIGN', '2021-11-19', '2023-11-20', NULL),
+    ('cuzz', 'dn', 'PLAYER', 'JGL', 'SIGN', '2023-12-05', '2024-11-19', '당시 KWANGDONG FREECS'),
+    ('cuzz', 'kt', 'PLAYER', 'JGL', 'SIGN', '2024-11-21', '2026-11-17', NULL),
+    -- Bdd
+    ('bdd', 'drx', 'PLAYER', 'MID', 'SIGN', '2016-12-06', '2018-11-20', '당시 KING-ZONE DragonX'),
+    ('bdd', 'kt', 'PLAYER', 'MID', 'SIGN', '2018-11-27', '2019-11-19', NULL),
+    ('bdd', 'gen', 'PLAYER', 'MID', 'SIGN', '2019-11-20', '2021-11-22', NULL),
+    ('bdd', 'ns', 'PLAYER', 'MID', 'SIGN', '2021-11-23', '2022-11-22', NULL),
+    ('bdd', 'kt', 'PLAYER', 'MID', 'SIGN', '2022-11-23', '2026-11-17', NULL),
+    -- Aiming
+    ('aiming', 'dn', 'PLAYER', 'AD', 'SIGN', '2017-11-20', '2019-11-18', '당시 Afreeca Freecs'),
+    ('aiming', 'kt', 'PLAYER', 'AD', 'SIGN', '2019-11-19', '2020-11-17', NULL),
+    ('aiming', 'blg', 'PLAYER', 'AD', 'SIGN', '2020-12-16', '2021-11-18', '당시 Bilibili Gaming Pingan Bank'),
+    ('aiming', 'kt', 'PLAYER', 'AD', 'SIGN', '2021-11-19', '2023-11-21', NULL),
+    ('aiming', 'dk', 'PLAYER', 'AD', 'SIGN', '2023-11-23', '2025-11-18', '당시 Dplus KIA'),
+    ('aiming', 'kt', 'PLAYER', 'AD', 'SIGN', '2025-11-20', '2026-07-29', NULL),
+    ('aiming', 'drx', 'PLAYER', 'AD', 'SIGN', '2026-07-30', '2026-11-16', NULL),
+    -- Ghost
+    ('ghost', 'bbq', 'PLAYER', 'SPT', 'SIGN', '2016-12-15', '2018-11-12', NULL),
+    ('ghost', 'bfx', 'PLAYER', 'SPT', 'SIGN', '2018-12-14', '2019-11-13', '당시 SANDBOX Gaming'),
+    ('ghost', 'dk', 'PLAYER', 'SPT', 'SIGN', '2020-02-24', '2021-11-24', '당시 DWG KIA'),
+    ('ghost', 'ns', 'PLAYER', 'SPT', 'SIGN', '2021-11-25', '2022-11-22', NULL),
+    ('ghost', 'estral', 'PLAYER', 'SPT', 'SIGN', '2025-07-11', '2025-11-18', NULL),
+    ('ghost', 'kt', 'PLAYER', 'SPT', 'SIGN', '2025-11-19', '2026-03-29', NULL),
+    ('ghost', 'kt-c', 'PLAYER', 'SPT', 'SIGN', '2026-03-30', '2026-11-17', NULL),
+    -- Pollu
+    ('pollu', 'bro-c', 'PLAYER', 'SPT', 'SIGN', '2022-01-23', '2022-07-24', '당시 BRO Academy'),
+    ('pollu', 'bro-c', 'PLAYER', 'SPT', 'SIGN', '2022-07-25', '2024-02-02', NULL),
+    ('pollu', 'bro', 'PLAYER', 'SPT', 'SIGN', '2024-02-03', '2025-11-18', '당시 OKSavingsBank BRION'),
+    ('pollu', 'kt', 'PLAYER', 'SPT', 'SIGN', '2025-11-19', '2026-11-16', NULL),
+    -- cvMax
+    ('cvmax', 'gen', 'PLAYER', 'TOP', 'SIGN', '2014-02-12', '2014-03-04', '당시 Samsung Galaxy Blue'),
+    ('cvmax', 'griffin', 'COACH', NULL, 'SIGN', '2017-07-03', '2017-11-19', NULL),
+    ('cvmax', 'griffin', 'HEAD_COACH', NULL, 'SIGN', '2017-11-20', '2019-09-26', NULL),
+    ('cvmax', 'drx', 'HEAD_COACH', NULL, 'SIGN', '2019-11-05', '2021-09-18', '당시 DRX'),
+    ('cvmax', 'dn', 'HEAD_COACH', NULL, 'SIGN', '2022-09-22', '2024-11-18', '당시 KWANGDONG FREECS'),
+    ('cvmax', 'jdg', 'HEAD_COACH', NULL, 'SIGN', '2024-12-06', '2025-04-20', '당시 JDG Esports'),
+    ('cvmax', 'dk', 'COACH', NULL, 'SIGN', '2025-06-18', '2025-11-17', '코치로 합류'),
+    ('cvmax', 'dk', 'HEAD_COACH', NULL, 'RENEWAL', '2025-11-18', '2026-11-17', '감독 승격 재계약'),
+    -- PoohManDu
+    ('poohmandu', 't1', 'PLAYER', 'SPT', 'SIGN', '2013-02-28', '2014-09-17', '당시 SK telecom T1 K'),
+    ('poohmandu', 'ig', 'COACH', NULL, 'SIGN', '2014-12-18', '2015-05-31', NULL),
+    ('poohmandu', 't1', 'COACH', NULL, 'SIGN', '2015-12-31', '2016-11-29', '당시 SK telecom T1'),
+    ('poohmandu', 'vg', 'COACH', NULL, 'SIGN', '2016-12-18', '2017-05-20', NULL),
+    ('poohmandu', 't1', 'COACH', NULL, 'SIGN', '2017-11-28', '2018-11-26', '당시 SK telecom T1'),
+    ('poohmandu', 'msf', 'COACH', NULL, 'SIGN', '2018-12-03', '2019-05-11', '당시 Misfits'),
+    ('poohmandu', 'sg', 'HEAD_COACH', NULL, 'SIGN', '2019-05-28', '2019-11-20', NULL),
+    ('poohmandu', 'vg', 'COACH', NULL, 'SIGN', '2019-12-18', '2020-12-03', NULL),
+    ('poohmandu', 'dk', 'COACH', NULL, 'SIGN', '2020-12-04', '2021-11-19', '당시 DWG KIA'),
+    ('poohmandu', 'dk', 'COACH', NULL, 'SIGN', '2024-11-13', '2026-11-17', NULL),
+    -- Hachani
+    ('hachani', 'kt', 'PLAYER', 'SPT', 'SIGN', '2013-10-07', '2014-12-21', '당시 KT Arrows'),
+    ('hachani', 'kt', 'PLAYER', 'SPT', 'SIGN', '2014-12-22', '2015-02-23', NULL),
+    ('hachani', 'kt', 'PLAYER', 'SPT', 'SIGN', '2015-12-22', '2016-11-30', NULL),
+    ('hachani', 'vit', 'PLAYER', 'SPT', 'SIGN', '2016-12-17', '2017-05-10', NULL),
+    ('hachani', 'ever8', 'PLAYER', 'SPT', 'SIGN', '2017-05-20', '2017-10-16', NULL),
+    ('hachani', 'fpx', 'COACH', NULL, 'SIGN', '2018-05-24', '2018-12-31', NULL),
+    ('hachani', 'dk-c', 'COACH', NULL, 'SIGN', '2020-04-26', '2020-12-16', '당시 DWG Academy'),
+    ('hachani', 'dk-c', 'COACH', NULL, 'SIGN', '2020-12-17', '2021-12-22', NULL),
+    ('hachani', 'dk-c', 'HEAD_COACH', NULL, 'SIGN', '2021-12-23', '2022-10-24', NULL),
+    ('hachani', 'stx', 'HEAD_COACH', NULL, 'SIGN', '2023-07-05', '2023-11-30', NULL),
+    ('hachani', 'dk-c', 'HEAD_COACH', NULL, 'SIGN', '2023-12-01', '2024-11-12', NULL),
+    ('hachani', 'dk', 'COACH', NULL, 'SIGN', '2024-11-13', '2026-11-17', NULL),
+    -- Siwoo
+    ('siwoo', 'dk-c', 'PLAYER', 'TOP', 'SIGN', '2022-06-15', '2023-12-13', '당시 DK Youth'),
+    ('siwoo', 'dk-c', 'PLAYER', 'TOP', 'SIGN', '2023-12-14', '2024-11-20', NULL),
+    ('siwoo', 'dk', 'PLAYER', 'TOP', 'SIGN', '2024-11-21', '2026-11-20', NULL),
+    -- Lucid
+    ('lucid', 'dk-c', 'PLAYER', 'JGL', 'SIGN', '2020-11-11', '2021-05-31', '당시 DK Academy'),
+    ('lucid', 'dk-c', 'PLAYER', 'JGL', 'SIGN', '2021-06-01', '2023-11-23', NULL),
+    ('lucid', 'dk', 'PLAYER', 'JGL', 'SIGN', '2023-11-24', '2026-11-17', NULL),
+    -- ShowMaker
+    ('showmaker', 'dk', 'PLAYER', 'MID', 'SIGN', '2017-11-19', '2026-11-17', NULL),
+    -- Smash
+    ('smash', 't1-a', 'PLAYER', 'AD', 'SIGN', '2021-07-15', '2022-12-26', '당시 T1 Rookies'),
+    ('smash', 't1-a', 'PLAYER', 'AD', 'SIGN', '2022-12-27', '2025-11-18', NULL),
+    ('smash', 'dk', 'PLAYER', 'AD', 'SIGN', '2025-11-21', '2026-11-17', NULL),
+    -- Career
+    ('career', 'drx-c', 'PLAYER', 'SPT', 'SIGN', '2022-05-13', '2023-05-22', '당시 DRX Academy'),
+    ('career', 'drx-c', 'PLAYER', 'SPT', 'SIGN', '2023-05-23', '2024-05-28', '당시 DRX Challengers'),
+    ('career', 'bfx-y', 'PLAYER', 'SPT', 'SIGN', '2024-11-25', '2025-11-18', NULL),
+    ('career', 'dk', 'PLAYER', 'SPT', 'SIGN', '2025-11-21', '2026-11-23', NULL),
+    -- Edo
+    ('edo', 'bfx-y', 'HEAD_COACH', NULL, 'SIGN', '2023-12-29', '2025-11-18', NULL),
+    ('edo', 'bfx', 'HEAD_COACH', NULL, 'SIGN', '2025-11-19', '2026-11-17', NULL),
+    -- Rather
+    ('rather', 'igs', 'PLAYER', 'MID', 'SIGN', '2016-05-15', '2016-11-15', NULL),
+    ('rather', 'griffin', 'PLAYER', 'MID', 'SIGN', '2017-01-10', '2020-01-19', NULL),
+    ('rather', 'fw', 'PLAYER', 'MID', 'LOAN', '2018-12-14', '2019-11-06', NULL),
+    ('rather', 'griffin', 'COACH', NULL, 'SIGN', '2020-01-20', '2020-12-14', NULL),
+    ('rather', 'lng', 'COACH', NULL, 'SIGN', '2021-01-12', '2022-11-21', NULL),
+    ('rather', 't1-a', 'COACH', NULL, 'SIGN', '2024-05-28', '2024-11-27', NULL),
+    ('rather', 't1-a', 'HEAD_COACH', NULL, 'SIGN', '2024-11-28', '2025-11-18', NULL),
+    ('rather', 'bfx', 'COACH', NULL, 'SIGN', '2025-11-20', '2026-11-14', NULL),
+    -- LirA
+    ('lira', 'ctu', 'PLAYER', 'JGL', 'SIGN', '2013-04-02', '2013-05-30', NULL),
+    ('lira', 'kt', 'PLAYER', 'JGL', 'SIGN', '2013-05-31', '2014-02-04', '당시 KT Arrows'),
+    ('lira', 'cj', 'PLAYER', 'JGL', 'SIGN', '2014-02-05', '2014-03-03', '당시 CJ Frost'),
+    ('lira', 'omg2', 'PLAYER', 'JGL', 'SIGN', '2014-06-14', '2014-12-31', NULL),
+    ('lira', 'dn', 'PLAYER', 'JGL', 'SIGN', '2015-05-15', '2016-11-02', '당시 Afreeca Freecs'),
+    ('lira', 'nv', 'PLAYER', 'JGL', 'SIGN', '2016-12-25', '2017-11-21', NULL),
+    ('lira', 'cg', 'PLAYER', 'JGL', 'SIGN', '2017-12-03', '2019-11-20', NULL),
+    ('lira', 'srb', 'PLAYER', 'JGL', 'SIGN', '2019-12-02', '2020-01-27', NULL),
+    ('lira', 'dn', 'COACH', NULL, 'SIGN', '2020-11-06', '2021-11-16', '당시 Afreeca Freecs'),
+    ('lira', 'dig', 'COACH', NULL, 'SIGN', '2025-01-18', '2025-11-11', NULL),
+    ('lira', 'bfx', 'COACH', NULL, 'SIGN', '2025-11-25', '2026-11-17', NULL),
+    -- Clear
+    ('clear', 'drx-c', 'PLAYER', 'TOP', 'SIGN', '2020-07-18', '2021-01-06', '당시 DRX Academy'),
+    ('clear', 'drx-c', 'PLAYER', 'TOP', 'SIGN', '2021-01-07', '2023-05-22', '당시 DRX Challengers'),
+    ('clear', 'bfx-y', 'PLAYER', 'TOP', 'SIGN', '2023-06-04', '2023-07-07', '당시 LSB Youth'),
+    ('clear', 'bfx', 'PLAYER', 'TOP', 'SIGN', '2023-07-08', '2026-11-17', NULL),
+    -- Raptor
+    ('raptor', 'spear', 'PLAYER', 'JGL', 'SIGN', '2021-02-14', '2021-12-06', NULL),
+    ('raptor', 'bro-c', 'PLAYER', 'JGL', 'SIGN', '2021-12-07', '2023-11-17', NULL),
+    ('raptor', 'bfx-y', 'PLAYER', 'JGL', 'SIGN', '2023-12-07', '2024-06-09', '당시 BNK FearX Youth'),
+    ('raptor', 'bfx', 'PLAYER', 'JGL', 'SIGN', '2024-06-10', '2026-11-17', NULL),
+    -- VicLa
+    ('vicla', 'kt-c', 'PLAYER', 'MID', 'SIGN', '2020-09-06', '2021-01-10', '당시 KT Academy'),
+    ('vicla', 'kt-c', 'PLAYER', 'MID', 'SIGN', '2021-01-11', '2022-02-27', NULL),
+    ('vicla', 'kt', 'PLAYER', 'MID', 'SIGN', '2022-02-28', '2022-12-08', NULL),
+    ('vicla', 'fly', 'PLAYER', 'MID', 'SIGN', '2022-12-09', '2023-09-10', NULL),
+    ('vicla', 'ra', 'PLAYER', 'MID', 'SIGN', '2023-12-12', '2024-11-18', NULL),
+    ('vicla', 'bfx', 'PLAYER', 'MID', 'SIGN', '2024-11-22', '2026-11-17', NULL),
+    -- Daystar
+    ('daystar', 'bliss', 'PLAYER', 'MID', 'SIGN', '2023-01-09', '2023-11-20', NULL),
+    ('daystar', 'bfx-y', 'PLAYER', 'MID', 'SIGN', '2023-11-24', '2025-11-12', NULL),
+    ('daystar', 'bfx', 'PLAYER', 'MID', 'SIGN', '2025-11-13', '2026-11-17', NULL),
+    -- Diable
+    ('diable', 'bfx-y', 'PLAYER', 'AD', 'SIGN', '2022-01-20', '2022-12-04', '당시 LSB Academy'),
+    ('diable', 'bfx-y', 'PLAYER', 'AD', 'SIGN', '2022-12-05', '2024-11-19', NULL),
+    ('diable', 'bfx', 'PLAYER', 'AD', 'SIGN', '2024-11-20', '2026-04-29', NULL),
+    ('diable', 'ns', 'PLAYER', 'AD', 'SIGN', '2026-04-30', '2026-11-16', NULL),
+    -- Kellin
+    ('kellin', 'jag', 'PLAYER', 'SPT', 'SIGN', '2018-11-27', '2019-10-31', NULL),
+    ('kellin', 'gen', 'PLAYER', 'SPT', 'SIGN', '2019-12-10', '2020-11-17', NULL),
+    ('kellin', 'ns', 'PLAYER', 'SPT', 'SIGN', '2020-11-29', '2021-11-18', NULL),
+    ('kellin', 'dk', 'PLAYER', 'SPT', 'SIGN', '2021-12-01', '2024-11-19', NULL),
+    ('kellin', 'bfx', 'PLAYER', 'SPT', 'SIGN', '2024-11-21', '2026-11-17', NULL),
+    -- DanDy
+    ('dandy', 'mvp', 'PLAYER', 'JGL', 'SIGN', '2012-05-07', '2013-09-06', NULL),
+    ('dandy', 'gen', 'PLAYER', 'JGL', 'SIGN', '2013-09-07', '2014-11-01', '당시 Samsung Galaxy White'),
+    ('dandy', 'vg', 'PLAYER', 'JGL', 'SIGN', '2014-11-27', '2016-11-26', NULL),
+    ('dandy', 'eun', 'PLAYER', 'JGL', 'SIGN', '2017-05-09', '2017-11-30', NULL),
+    ('dandy', 'rng', 'COACH', NULL, 'SIGN', '2018-12-19', '2019-12-16', '수석코치'),
+    ('dandy', 'hle', 'COACH', NULL, 'SIGN', '2022-04-20', '2022-11-21', NULL),
+    ('dandy', 'hle', 'HEAD_COACH', NULL, 'SIGN', '2022-11-22', '2025-11-18', NULL),
+    ('dandy', 'ns', 'HEAD_COACH', NULL, 'SIGN', '2025-11-19', '2027-11-15', NULL),
+    -- Chelly
+    ('chelly', 'darkwolves', 'PLAYER', 'AD', 'SIGN', '2015-05-25', '2016-05-24', NULL),
+    ('chelly', 'stardust', 'PLAYER', 'AD', 'SIGN', '2016-05-25', '2016-10-06', NULL),
+    ('chelly', 'ns', 'COACH', NULL, 'SIGN', '2020-04-27', '2020-12-17', '당시 Team Dynamics'),
+    ('chelly', 'ns-c', 'COACH', NULL, 'SIGN', '2020-12-18', '2021-12-06', NULL),
+    ('chelly', 'ns-c', 'HEAD_COACH', NULL, 'SIGN', '2021-12-07', '2022-11-21', NULL),
+    ('chelly', 'ns', 'COACH', NULL, 'SIGN', '2022-11-22', '2024-02-16', NULL),
+    ('chelly', 'ns', 'HEAD_COACH', NULL, 'SIGN', '2024-02-17', '2024-05-20', '감독 대행'),
+    ('chelly', 'ns', 'HEAD_COACH', NULL, 'SIGN', '2024-05-21', '2025-11-18', NULL),
+    ('chelly', 'ns', 'COACH', NULL, 'SIGN', '2025-11-19', '2027-11-15', NULL),
+    -- Crazy
+    ('crazy', 'bbq', 'PLAYER', 'TOP', 'SIGN', '2015-05-25', '2018-11-21', NULL),
+    ('crazy', 't1', 'PLAYER', 'TOP', 'SIGN', '2018-11-22', '2019-11-18', '당시 SK telecom T1'),
+    ('crazy', 'rw', 'PLAYER', 'TOP', 'SIGN', '2019-12-17', '2020-11-18', NULL),
+    ('crazy', 'gs', 'PLAYER', 'TOP', 'SIGN', '2021-05-19', '2022-11-18', NULL),
+    ('crazy', 'ns', 'COACH', NULL, 'SIGN', '2024-11-22', '2026-11-17', NULL),
+    -- Kingen
+    ('kingen', 'kt', 'PLAYER', 'TOP', 'SIGN', '2018-01-18', '2019-11-19', NULL),
+    ('kingen', 'blg', 'PLAYER', 'TOP', 'SIGN', '2019-12-09', '2020-11-27', NULL),
+    ('kingen', 'drx', 'PLAYER', 'TOP', 'SIGN', '2020-11-28', '2022-11-22', '당시 DRX'),
+    ('kingen', 'hle', 'PLAYER', 'TOP', 'SIGN', '2022-11-25', '2023-11-21', NULL),
+    ('kingen', 'dk', 'PLAYER', 'TOP', 'SIGN', '2023-11-23', '2024-11-19', '당시 Dplus KIA'),
+    ('kingen', 'ns', 'PLAYER', 'TOP', 'SIGN', '2024-11-22', '2026-11-17', NULL),
+    -- Sponge
+    ('sponge', 'spear', 'PLAYER', 'JGL', 'SIGN', '2022-03-16', '2022-05-19', NULL),
+    ('sponge', 'drx-c', 'PLAYER', 'JGL', 'SIGN', '2022-05-20', '2023-11-23', '당시 DRX Challengers'),
+    ('sponge', 'drx', 'PLAYER', 'JGL', 'SIGN', '2023-11-24', '2025-11-18', '당시 DRX'),
+    ('sponge', 'ns', 'PLAYER', 'JGL', 'SIGN', '2025-11-19', '2026-11-17', NULL),
+    -- Scout
+    ('scout', 't1', 'PLAYER', 'MID', 'SIGN', '2015-05-23', '2016-03-22', NULL),
+    ('scout', 'edg', 'PLAYER', 'MID', 'SIGN', '2016-03-23', '2022-12-28', '당시 Edward Gaming Hycan'),
+    ('scout', 'lng', 'PLAYER', 'MID', 'SIGN', '2022-12-29', '2024-12-04', '당시 LNG Ninebot Esports'),
+    ('scout', 'jdg', 'PLAYER', 'MID', 'SIGN', '2024-12-08', '2025-11-20', '당시 JDG Esports'),
+    ('scout', 'ns', 'PLAYER', 'MID', 'SIGN', '2025-11-21', '2026-11-17', NULL),
+    -- Calix
+    ('calix', 'ns-c', 'PLAYER', 'MID', 'SIGN', '2021-03-17', '2023-01-04', '당시 NS Academy'),
+    ('calix', 'ns-c', 'PLAYER', 'MID', 'SIGN', '2023-01-05', '2025-04-15', NULL),
+    ('calix', 'ns', 'PLAYER', 'MID', 'SIGN', '2025-04-16', '2026-11-17', NULL),
+    -- Taeyoon
+    ('taeyoon', 'drx-c', 'PLAYER', 'AD', 'SIGN', '2021-01-07', '2021-07-04', '당시 DRX Challengers'),
+    ('taeyoon', 'drx', 'PLAYER', 'AD', 'SIGN', '2021-07-05', '2022-11-21', '당시 DRX'),
+    ('taeyoon', 'dn', 'PLAYER', 'AD', 'SIGN', '2022-11-22', '2024-01-22', '당시 KWANGDONG FREECS'),
+    ('taeyoon', 'dn-c', 'PLAYER', 'AD', 'SIGN', '2024-01-23', '2024-11-19', '당시 KDF Challengers'),
+    ('taeyoon', 'we', 'PLAYER', 'AD', 'SIGN', '2024-12-12', '2025-11-18', NULL),
+    ('taeyoon', 'ns', 'PLAYER', 'AD', 'SIGN', '2025-11-19', '2026-04-29', NULL),
+    ('taeyoon', 'bfx', 'PLAYER', 'AD', 'SIGN', '2026-04-30', '2026-11-17', NULL),
+    -- Lehends
+    ('lehends', 'sbenu', 'PLAYER', 'SPT', 'SIGN', '2016-05-23', '2016-10-07', NULL),
+    ('lehends', 'banplz', 'PLAYER', 'SPT', 'SIGN', '2017-01-10', '2017-05-02', NULL),
+    ('lehends', 'griffin', 'PLAYER', 'SPT', 'SIGN', '2017-11-19', '2019-11-25', NULL),
+    ('lehends', 'hle', 'PLAYER', 'SPT', 'SIGN', '2019-12-02', '2020-11-17', NULL),
+    ('lehends', 'dn', 'PLAYER', 'SPT', 'SIGN', '2020-11-30', '2021-11-16', '당시 Afreeca Freecs'),
+    ('lehends', 'gen', 'PLAYER', 'SPT', 'SIGN', '2021-11-24', '2022-11-22', NULL),
+    ('lehends', 'kt', 'PLAYER', 'SPT', 'SIGN', '2022-11-25', '2023-11-21', NULL),
+    ('lehends', 'gen', 'PLAYER', 'SPT', 'SIGN', '2023-11-29', '2024-11-19', NULL),
+    ('lehends', 'ns', 'PLAYER', 'SPT', 'SIGN', '2024-11-22', '2026-11-17', NULL),
+    -- Joker
+    ('joker', 'bfx', 'PLAYER', 'SPT', 'SIGN', '2016-12-31', '2020-04-19', '당시 SANDBOX Gaming'),
+    ('joker', 'bfx', 'COACH', NULL, 'SIGN', '2020-04-20', '2022-10-17', '당시 Liiv SANDBOX'),
+    ('joker', 'ig', 'HEAD_COACH', NULL, 'SIGN', '2022-12-16', '2023-05-09', NULL),
+    ('joker', 'al', 'HEAD_COACH', NULL, 'SIGN', '2023-12-12', '2024-03-19', NULL),
+    ('joker', 'bfx', 'COACH', NULL, 'SIGN', '2024-11-20', '2025-11-18', NULL),
+    ('joker', 'drx', 'HEAD_COACH', NULL, 'SIGN', '2025-11-19', '2026-11-17', NULL),
+    -- NaeHyun
+    ('naehyun', 'kungfu', 'PLAYER', 'MID', 'SIGN', '2016-05-23', '2016-08-03', NULL),
+    ('naehyun', 'og', 'PLAYER', 'MID', 'SIGN', '2017-01-02', '2017-04-27', NULL),
+    ('naehyun', 'youthcrew', 'PLAYER', 'MID', 'SIGN', '2017-05-19', '2018-01-02', NULL),
+    ('naehyun', 'bjk', 'PLAYER', 'MID', 'SIGN', '2018-01-14', '2018-04-06', NULL),
+    ('naehyun', 'sharks', 'PLAYER', 'MID', 'SIGN', '2018-07-23', '2019-01-06', NULL),
+    ('naehyun', 'drx', 'PLAYER', 'MID', 'SIGN', '2019-01-07', '2019-11-17', '당시 KING-ZONE DragonX'),
+    ('naehyun', 'griffin', 'PLAYER', 'MID', 'SIGN', '2019-12-05', '2020-11-17', NULL),
+    ('naehyun', 'cga', 'PLAYER', 'MID', 'SIGN', '2020-12-28', '2022-01-13', NULL),
+    ('naehyun', 'aegis', 'PLAYER', 'MID', 'SIGN', '2024-05-10', '2024-10-09', NULL),
+    ('naehyun', 'drx', 'COACH', NULL, 'SIGN', '2025-11-19', '2026-11-17', NULL),
+    -- Rich
+    ('rich', 'stardust', 'PLAYER', 'TOP', 'SIGN', '2015-12-05', '2015-12-22', '당시 Team Asia StarDust'),
+    ('rich', 'gen', 'PLAYER', 'TOP', 'SIGN', '2016-01-07', '2018-12-21', NULL),
+    ('rich', 'gen', 'PLAYER', 'TOP', 'SIGN', '2019-05-29', '2019-11-18', NULL),
+    ('rich', 'ns', 'PLAYER', 'TOP', 'SIGN', '2019-12-10', '2021-11-17', NULL),
+    ('rich', 'nip', 'PLAYER', 'TOP', 'SIGN', '2021-12-24', '2023-03-03', NULL),
+    ('rich', 'dig', 'PLAYER', 'TOP', 'SIGN', '2023-05-02', '2024-04-26', NULL),
+    ('rich', 'drx', 'PLAYER', 'TOP', 'SIGN', '2024-11-22', '2026-11-17', NULL),
+    -- Willer
+    ('willer', 't1-a', 'PLAYER', 'JGL', 'SIGN', '2020-04-24', '2020-07-14', '당시 T1 Rookies'),
+    ('willer', 'gen-a', 'PLAYER', 'JGL', 'SIGN', '2020-07-15', '2020-11-02', '당시 GEN Academy'),
+    ('willer', 'hle-c', 'PLAYER', 'JGL', 'SIGN', '2021-04-15', '2021-05-19', '당시 HLE Academy'),
+    ('willer', 'hle-c', 'PLAYER', 'JGL', 'SIGN', '2021-05-20', '2021-07-18', NULL),
+    ('willer', 'hle', 'PLAYER', 'JGL', 'SIGN', '2021-07-19', '2022-11-22', NULL),
+    ('willer', 'bfx', 'PLAYER', 'JGL', 'SIGN', '2022-12-06', '2024-06-09', '당시 BNK FearX'),
+    ('willer', 'bfx-y', 'PLAYER', 'JGL', 'SIGN', '2024-06-10', '2025-11-18', NULL),
+    ('willer', 'drx', 'PLAYER', 'JGL', 'SIGN', '2025-11-19', '2026-11-17', NULL),
+    -- Vincenzo
+    ('vincenzo', 'ns-c', 'PLAYER', 'JGL', 'SIGN', '2021-10-29', '2022-02-16', '당시 NS Academy'),
+    ('vincenzo', 'bfx-y', 'PLAYER', 'JGL', 'SIGN', '2022-04-06', '2022-12-04', '당시 LSB Academy'),
+    ('vincenzo', 'bfx-y', 'PLAYER', 'JGL', 'SIGN', '2022-12-05', '2023-12-05', '당시 LSB Youth'),
+    ('vincenzo', 'bro-c', 'PLAYER', 'JGL', 'SIGN', '2024-02-20', '2024-11-27', '당시 BRO Academy'),
+    ('vincenzo', 't1-a', 'PLAYER', 'JGL', 'SIGN', '2024-11-28', '2025-11-17', NULL),
+    ('vincenzo', 'drx', 'PLAYER', 'JGL', 'SIGN', '2025-11-18', '2026-11-17', NULL),
+    -- Ucal
+    ('ucal', 'dn', 'PLAYER', 'MID', 'SIGN', '2018-11-22', '2019-11-19', '당시 Afreeca Freecs'),
+    ('ucal', 'griffin', 'PLAYER', 'MID', 'SIGN', '2020-01-14', '2020-05-18', NULL),
+    ('ucal', 'kt', 'PLAYER', 'MID', 'SIGN', '2020-05-27', '2021-11-15', NULL),
+    ('ucal', 'tt', 'PLAYER', 'MID', 'SIGN', '2022-01-14', '2024-11-21', '당시 Thunder Talk Gaming'),
+    ('ucal', 'drx', 'PLAYER', 'MID', 'SIGN', '2024-11-22', '2026-11-17', NULL),
+    -- Jiwoo
+    ('jiwoo', 'ns-c', 'PLAYER', 'AD', 'SIGN', '2022-01-19', '2022-05-22', '당시 NS Academy'),
+    ('jiwoo', 'ns-c', 'PLAYER', 'AD', 'SIGN', '2022-05-23', '2023-06-17', '당시 NS ESPORTS ACADEMY'),
+    ('jiwoo', 'ns', 'PLAYER', 'AD', 'SIGN', '2023-06-18', '2025-11-17', NULL),
+    ('jiwoo', 'drx', 'PLAYER', 'AD', 'SIGN', '2025-11-18', '2026-07-29', NULL),
+    ('jiwoo', 'kt', 'PLAYER', 'AD', 'SIGN', '2026-07-30', '2026-11-16', NULL),
+    -- Andil
+    ('andil', 'gcbusan', 'PLAYER', 'SPT', 'SIGN', '2020-09-06', '2020-10-18', '당시 GC Busan Ascension'),
+    ('andil', 'ns-c', 'PLAYER', 'SPT', 'SIGN', '2021-01-09', '2021-05-14', '당시 NSR Academy'),
+    ('andil', 'dn-c', 'PLAYER', 'SPT', 'SIGN', '2021-10-15', '2021-11-29', '당시 AF Academy'),
+    ('andil', 'dn-c', 'PLAYER', 'SPT', 'SIGN', '2022-03-16', '2022-12-08', '당시 KDF Academy'),
+    ('andil', 'dn-c', 'PLAYER', 'SPT', 'SIGN', '2022-12-09', '2023-07-08', '당시 KDF Challengers'),
+    ('andil', 'dn', 'PLAYER', 'SPT', 'SIGN', '2023-07-09', '2024-11-25', '당시 KWANGDONG FREECS'),
+    ('andil', 'drx', 'PLAYER', 'SPT', 'SIGN', '2024-11-26', '2026-11-17', NULL),
+    -- oDin
+    ('odin', 'gen', 'COACH', NULL, 'SIGN', '2016-09-07', '2020-05-26', NULL),
+    ('odin', 'gen', 'HEAD_COACH', NULL, 'SIGN', '2020-05-27', '2020-11-16', '감독 대행'),
+    ('odin', 'gen', 'HEAD_COACH', NULL, 'SIGN', '2020-11-17', '2021-11-09', NULL),
+    ('odin', 'dn', 'HEAD_COACH', NULL, 'SIGN', '2025-07-04', '2026-05-19', '총감독'),
+    -- Ggoong
+    ('ggoong', 'najin', 'PLAYER', 'MID', 'SIGN', '2013-05-07', '2015-11-30', NULL),
+    ('ggoong', 'ztr', 'PLAYER', 'MID', 'SIGN', '2015-12-25', '2016-12-31', NULL),
+    ('ggoong', 'vsg', 'PLAYER', 'MID', 'SIGN', '2018-12-12', '2019-01-15', NULL),
+    ('ggoong', 'ns', 'PLAYER', 'MID', 'SIGN', '2019-09-02', '2019-11-27', '당시 Team Dynamics'),
+    ('ggoong', 'tes', 'COACH', NULL, 'SIGN', '2019-12-06', '2020-11-29', NULL),
+    ('ggoong', 'gen', 'COACH', NULL, 'SIGN', '2020-11-30', '2021-11-16', NULL),
+    ('ggoong', 'tes', 'COACH', NULL, 'SIGN', '2024-12-09', '2025-11-17', NULL),
+    ('ggoong', 'dn', 'COACH', NULL, 'SIGN', '2025-11-18', '2026-05-18', '수석코치'),
+    ('ggoong', 'dn', 'HEAD_COACH', NULL, 'SIGN', '2026-05-19', '2026-11-17', '감독 대행'),
+    -- Minit
+    ('minit', 'hou', 'PLAYER', 'SPT', 'SIGN', '2018-04-27', '2018-05-04', NULL),
+    ('minit', 'kongdoo', 'PLAYER', 'SPT', 'SIGN', '2018-06-03', '2018-11-04', NULL),
+    ('minit', 'vsg', 'PLAYER', 'SPT', 'SIGN', '2018-12-13', '2019-09-30', NULL),
+    ('minit', 'hfb', 'PLAYER', 'SPT', 'SIGN', '2020-01-30', '2020-11-03', NULL),
+    ('minit', 'dn-c', 'PLAYER', 'SPT', 'SIGN', '2021-01-06', '2022-11-21', '당시 KDF Challengers'),
+    ('minit', 'ak', 'PLAYER', 'SPT', 'SIGN', '2022-12-06', '2023-05-18', NULL),
+    ('minit', 'dn-c', 'COACH', NULL, 'SIGN', '2023-11-21', '2025-05-08', '당시 DNF Challengers'),
+    ('minit', 'dn', 'COACH', NULL, 'SIGN', '2025-05-09', '2025-08-31', '당시 DN FREECS'),
+    ('minit', 'dn-c', 'COACH', NULL, 'SIGN', '2025-09-01', '2025-11-17', '당시 DNF Challengers'),
+    ('minit', 'dn', 'COACH', NULL, 'SIGN', '2025-11-18', '2026-11-17', NULL),
+    -- DuDu
+    ('dudu', 'hle', 'PLAYER', 'TOP', 'SIGN', '2020-05-11', '2022-11-30', NULL),
+    ('dudu', 'dn', 'PLAYER', 'TOP', 'SIGN', '2022-12-01', '2026-11-17', NULL),
+    -- Pyosik
+    ('pyosik', 'drx', 'PLAYER', 'JGL', 'SIGN', '2019-12-04', '2022-11-22', '당시 DRX'),
+    ('pyosik', 'tl', 'PLAYER', 'JGL', 'SIGN', '2022-12-03', '2023-11-23', '당시 Team Liquid Honda'),
+    ('pyosik', 'kt', 'PLAYER', 'JGL', 'SIGN', '2023-11-25', '2024-11-18', NULL),
+    ('pyosik', 'dn', 'PLAYER', 'JGL', 'SIGN', '2024-11-19', '2026-11-17', NULL),
+    -- Clozer
+    ('clozer', 't1', 'PLAYER', 'MID', 'SIGN', '2020-06-04', '2021-11-15', NULL),
+    ('clozer', 'bfx', 'PLAYER', 'MID', 'SIGN', '2021-11-16', '2024-11-19', '당시 BNK FearX'),
+    ('clozer', 'bro', 'PLAYER', 'MID', 'SIGN', '2024-11-20', '2025-11-18', '당시 OKSavingsBank BRION'),
+    ('clozer', 'dn', 'PLAYER', 'MID', 'SIGN', '2025-11-21', '2026-11-17', NULL),
+    -- deokdam
+    ('deokdam', 'ns', 'PLAYER', 'AD', 'SIGN', '2019-05-30', '2021-11-15', NULL),
+    ('deokdam', 'xten', 'PLAYER', 'AD', 'LOAN', '2019-07-22', '2019-11-07', NULL),
+    ('deokdam', 'dk', 'PLAYER', 'AD', 'SIGN', '2021-12-01', '2022-11-18', '당시 DWG KIA'),
+    ('deokdam', 'drx', 'PLAYER', 'AD', 'SIGN', '2022-12-03', '2023-07-05', '당시 DRX'),
+    ('deokdam', 'drx-c', 'PLAYER', 'AD', 'SIGN', '2023-07-06', '2023-11-21', '당시 DRX Challengers'),
+    ('deokdam', 'fpx', 'PLAYER', 'AD', 'SIGN', '2023-12-14', '2024-11-19', NULL),
+    ('deokdam', 'kt', 'PLAYER', 'AD', 'SIGN', '2024-11-20', '2025-11-18', NULL),
+    ('deokdam', 'dn', 'PLAYER', 'AD', 'SIGN', '2025-11-20', '2027-11-15', NULL),
+    -- Peter
+    ('peter', 'ns-c', 'PLAYER', 'SPT', 'SIGN', '2020-11-27', '2021-05-11', '당시 NS Academy'),
+    ('peter', 'ns-c', 'PLAYER', 'SPT', 'SIGN', '2021-05-12', '2024-11-12', '당시 NS ESPORTS ACADEMY'),
+    ('peter', 'kt-c', 'PLAYER', 'SPT', 'SIGN', '2024-11-19', '2025-03-29', NULL),
+    ('peter', 'kt', 'PLAYER', 'SPT', 'SIGN', '2025-03-30', '2025-11-18', NULL),
+    ('peter', 'dn', 'PLAYER', 'SPT', 'SIGN', '2025-11-20', '2026-11-17', NULL),
+    -- Life
+    ('life', 'gen', 'PLAYER', 'SPT', 'SIGN', '2018-05-03', '2021-11-22', NULL),
+    ('life', 'kt', 'PLAYER', 'SPT', 'SIGN', '2021-11-23', '2022-11-22', NULL),
+    ('life', 'hle', 'PLAYER', 'SPT', 'SIGN', '2022-11-25', '2023-11-21', NULL),
+    ('life', 'fpx', 'PLAYER', 'SPT', 'SIGN', '2023-12-14', '2024-11-18', NULL),
+    ('life', 'dn', 'PLAYER', 'SPT', 'SIGN', '2024-11-19', '2026-11-17', NULL),
+    -- Ssong
+    ('ssong', 'najin', 'PLAYER', 'MID', 'SIGN', '2012-05-29', '2014-05-15', '당시 NaJin Sword'),
+    ('ssong', 'najin', 'COACH', NULL, 'SIGN', '2014-05-16', '2014-12-01', '당시 NaJin Black Sword'),
+    ('ssong', 'najin', 'COACH', NULL, 'SIGN', '2014-12-02', '2015-01-16', NULL),
+    ('ssong', 'hle', 'COACH', NULL, 'SIGN', '2015-06-30', '2016-12-01', '당시 ROX Tigers'),
+    ('ssong', 'drx', 'COACH', NULL, 'SIGN', '2016-12-02', '2017-03-01', '당시 Longzhu Gaming'),
+    ('ssong', 'imt', 'COACH', NULL, 'SIGN', '2017-05-18', '2017-11-01', NULL),
+    ('ssong', 'tsm', 'HEAD_COACH', NULL, 'SIGN', '2017-12-05', '2018-06-26', '당시 Team SoloMid'),
+    ('ssong', 'tsm', 'COACH', NULL, 'SIGN', '2018-06-27', '2018-10-12', '당시 Team SoloMid'),
+    ('ssong', 'c9', 'COACH', NULL, 'SIGN', '2018-10-14', '2018-11-19', NULL),
+    ('ssong', 'fox', 'COACH', NULL, 'SIGN', '2018-11-20', '2019-08-17', NULL),
+    ('ssong', 'clg', 'HEAD_COACH', NULL, 'SIGN', '2019-11-22', '2020-08-11', NULL),
+    ('ssong', 'drx', 'HEAD_COACH', NULL, 'SIGN', '2020-12-18', '2021-05-19', '당시 DRX · 감독 대행'),
+    ('ssong', 'drx', 'COACH', NULL, 'SIGN', '2021-05-20', '2021-11-16', '당시 DRX'),
+    ('ssong', 'drx', 'HEAD_COACH', NULL, 'SIGN', '2022-02-14', '2022-11-22', '당시 DRX'),
+    ('ssong', 'fly', 'HEAD_COACH', NULL, 'SIGN', '2022-12-19', '2023-09-10', NULL),
+    ('ssong', 'dk', 'COACH', NULL, 'SIGN', '2023-11-30', '2024-10-29', '당시 Dplus KIA'),
+    ('ssong', 'drx', 'HEAD_COACH', NULL, 'SIGN', '2024-11-22', '2025-11-18', '당시 DRX'),
+    ('ssong', 'bro', 'HEAD_COACH', NULL, 'SIGN', '2025-11-19', '2027-11-15', NULL),
+    -- Duke
+    ('duke', 'kt', 'PLAYER', 'TOP', 'SIGN', '2013-10-29', '2014-05-15', '당시 kt Rolster Bullets'),
+    ('duke', 'najin', 'PLAYER', 'TOP', 'SIGN', '2014-05-16', '2015-12-01', NULL),
+    ('duke', 't1', 'PLAYER', 'TOP', 'SIGN', '2015-12-07', '2016-11-28', '당시 SK telecom T1'),
+    ('duke', 'ig', 'PLAYER', 'TOP', 'SIGN', '2016-12-18', '2019-11-07', NULL),
+    ('duke', 'nip', 'HEAD_COACH', NULL, 'SIGN', '2023-01-10', '2023-05-25', NULL),
+    ('duke', 'bro', 'HEAD_COACH', NULL, 'SIGN', '2025-06-19', '2025-11-16', '당시 OKSavingsBank BRION'),
+    ('duke', 'bro', 'COACH', NULL, 'SIGN', '2025-11-17', '2026-11-17', NULL),
+    -- Casting
+    ('casting', 'dn-c', 'PLAYER', 'TOP', 'SIGN', '2021-05-13', '2021-07-15', '당시 AF Academy'),
+    ('casting', 'gen-a', 'PLAYER', 'TOP', 'SIGN', '2022-04-04', '2022-12-14', '당시 GEN Academy'),
+    ('casting', 'gen-a', 'PLAYER', 'TOP', 'SIGN', '2022-12-15', '2023-11-21', NULL),
+    ('casting', 'kt-c', 'PLAYER', 'TOP', 'SIGN', '2024-01-03', '2025-11-18', NULL),
+    ('casting', 'bro', 'PLAYER', 'TOP', 'SIGN', '2025-11-21', '2026-11-17', NULL),
+    -- GIDEON
+    ('gideon', 'kt-c', 'PLAYER', 'JGL', 'SIGN', '2020-12-03', '2021-02-18', NULL),
+    ('gideon', 'kt', 'PLAYER', 'JGL', 'SIGN', '2021-02-19', '2022-11-22', NULL),
+    ('gideon', 'ig', 'PLAYER', 'JGL', 'SIGN', '2022-12-16', '2023-05-07', NULL),
+    ('gideon', 'bro', 'PLAYER', 'JGL', 'SIGN', '2023-11-22', '2024-04-22', '당시 OKSavingsBank BRION'),
+    ('gideon', 'ns', 'PLAYER', 'JGL', 'SIGN', '2024-11-25', '2025-11-17', NULL),
+    ('gideon', 'bro', 'PLAYER', 'JGL', 'SIGN', '2025-11-21', '2026-11-17', NULL),
+    -- Roamer
+    ('roamer', 't1-a', 'PLAYER', 'MID', 'SIGN', '2020-08-02', '2021-01-06', '당시 T1 Rookies'),
+    ('roamer', 'bro-c', 'PLAYER', 'MID', 'SIGN', '2021-01-07', '2021-11-12', NULL),
+    ('roamer', 'hle-c', 'PLAYER', 'MID', 'SIGN', '2021-12-07', '2023-11-21', NULL),
+    ('roamer', 'tl-c', 'PLAYER', 'MID', 'SIGN', '2023-12-08', '2024-11-26', NULL),
+    ('roamer', 'pain', 'PLAYER', 'MID', 'SIGN', '2025-03-19', '2025-11-17', NULL),
+    ('roamer', 'bro', 'PLAYER', 'MID', 'SIGN', '2025-12-29', '2026-11-17', NULL),
+    -- Fisher
+    ('fisher', 'bfx-y', 'PLAYER', 'MID', 'SIGN', '2022-06-26', '2022-11-04', '당시 LSB Challengers'),
+    ('fisher', 'edg-y', 'PLAYER', 'MID', 'SIGN', '2022-11-05', '2022-12-17', '당시 EDG YOUTH TEAM'),
+    ('fisher', 'edg', 'PLAYER', 'MID', 'SIGN', '2022-12-18', '2024-05-22', '당시 Edward Gaming Hycan'),
+    ('fisher', 'ns', 'PLAYER', 'MID', 'SIGN', '2024-05-23', '2025-04-15', '당시 NongShim RedForce'),
+    ('fisher', 'ns-c', 'PLAYER', 'MID', 'SIGN', '2025-04-16', '2025-11-17', NULL),
+    ('fisher', 'bro', 'PLAYER', 'MID', 'SIGN', '2025-11-22', '2026-02-03', '당시 BRION'),
+    ('fisher', 'bro-c', 'PLAYER', 'MID', 'SIGN', '2026-02-04', '2026-03-13', NULL),
+    ('fisher', 'dfm', 'PLAYER', 'MID', 'SIGN', '2026-03-25', '2026-11-30', NULL),
+    -- Teddy
+    ('teddy', 'ever8', 'PLAYER', 'AD', 'SIGN', '2016-05-25', '2016-10-31', NULL),
+    ('teddy', 'jag', 'PLAYER', 'AD', 'SIGN', '2016-11-01', '2018-11-19', NULL),
+    ('teddy', 't1', 'PLAYER', 'AD', 'SIGN', '2018-11-22', '2021-11-15', NULL),
+    ('teddy', 'dn', 'PLAYER', 'AD', 'SIGN', '2021-11-20', '2022-11-22', '당시 KWANGDONG FREECS'),
+    ('teddy', 'bfx', 'PLAYER', 'AD', 'SIGN', '2023-04-12', '2023-11-21', '당시 Liiv SANDBOX'),
+    ('teddy', 'drx', 'PLAYER', 'AD', 'SIGN', '2023-12-08', '2025-11-18', '당시 DRX'),
+    ('teddy', 'bro', 'PLAYER', 'AD', 'SIGN', '2025-11-20', '2026-11-17', NULL),
+    -- Namgung
+    ('namgung', 'dn-c', 'PLAYER', 'SPT', 'SIGN', '2021-05-13', '2021-07-15', '당시 AF Academy'),
+    ('namgung', 'gen-a', 'PLAYER', 'SPT', 'SIGN', '2023-03-21', '2023-11-25', '당시 GEN Scholars'),
+    ('namgung', 'gen-a', 'PLAYER', 'SPT', 'SIGN', '2023-11-26', '2025-11-18', NULL),
+    ('namgung', 'bro', 'PLAYER', 'SPT', 'SIGN', '2025-11-22', '2026-11-17', NULL)
   ) AS v (person_id, team_id, role, position, contract_type, start_date, end_date, note)
  WHERE NOT EXISTS (
         SELECT 1 FROM app.esports_contract c
-         WHERE c.person_id = v.person_id
-           AND c.team_id = v.team_id
-           AND c.start_date = v.start_date::DATE);
+         WHERE c.person_id = v.person_id AND c.team_id = v.team_id AND c.start_date = v.start_date::DATE);
 
 COMMIT;
