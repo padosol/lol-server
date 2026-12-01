@@ -24,31 +24,31 @@
 --
 -- 실행: psql 로 이 파일을 실행한다(앱 부팅 때 자동 실행되지 않는다). 다시 실행해도 같은 행을 두 번 넣지 않는다.
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/esports/2026-lck-baseline-roster.sql
+-- 테이블은 모두 app 스키마로 적었다(앱의 Flyway·JPA 기본 스키마).
 -- 실행 뒤 SELECT * FROM app.v_esports_roster_invalid; 가 0행이어야 한다.
 -- =====================================================================================
 
 BEGIN;
-SET LOCAL search_path TO app, public;
 
 -- -------------------------------------------------------------------------------------
 -- 0. (로컬 전용, 필요할 때만) 테스트로 넣은 인물 정리
 --    로컬 DB 의 faker 테스트 계약(T1, ~2029-11-11)은 아래 실제 계약과 기간이 겹쳐 INSERT 가 거부된다.
 --    jeus 는 Zeus(최우제)를 시험 삼아 넣은 인물이다. 지우려면 아래 주석을 풀고 실행한다.
 -- -------------------------------------------------------------------------------------
--- DELETE FROM esports_contract     WHERE person_id IN ('faker', 'jeus');
--- DELETE FROM esports_career_event WHERE person_id IN ('faker', 'jeus');
--- DELETE FROM person_summoner      WHERE person_id = 'jeus';
--- DELETE FROM person               WHERE person_id = 'jeus';
+-- DELETE FROM app.esports_contract     WHERE person_id IN ('faker', 'jeus');
+-- DELETE FROM app.esports_career_event WHERE person_id IN ('faker', 'jeus');
+-- DELETE FROM app.person_summoner      WHERE person_id = 'jeus';
+-- DELETE FROM app.person               WHERE person_id = 'jeus';
 
 -- -------------------------------------------------------------------------------------
 -- 1. 리그 · 시즌
 -- -------------------------------------------------------------------------------------
-INSERT INTO esports_league (league_id, name, name_acronym, region, international, sort_order, active)
+INSERT INTO app.esports_league (league_id, name, name_acronym, region, international, sort_order, active)
 VALUES ('lck', 'LoL Champions Korea', 'LCK', 'KR', FALSE, 0, TRUE)
 ON CONFLICT (league_id) DO NOTHING;
 
 -- LCK 컵(01-14 ~ 03-01) · 정규 리그 · 플레이오프 · 결승(09-13)까지 한 시즌
-INSERT INTO esports_season (season_id, league_id, name, name_acronym, year, start_date, end_date, sort_order)
+INSERT INTO app.esports_season (season_id, league_id, name, name_acronym, year, start_date, end_date, sort_order)
 VALUES ('lck_2026', 'lck', '2026 LoL Champions Korea', 'LCK 2026', 2026, DATE '2026-01-14', DATE '2026-09-13', 0)
 ON CONFLICT (season_id) DO UPDATE
    SET name = EXCLUDED.name, name_acronym = EXCLUDED.name_acronym, year = EXCLUDED.year,
@@ -58,7 +58,7 @@ ON CONFLICT (season_id) DO UPDATE
 -- 2. 팀 (현재 이름. 지나간 이름은 시작일을 확인하지 못해 이력으로 넣지 않았다)
 --    DRX → KIWOOM DRX (2026-03-19), DN FREECS → DN SOOPers (2025-12-22), OKSavingsBank BRION → HANJIN BRION (2026-01-02)
 -- -------------------------------------------------------------------------------------
-INSERT INTO esports_team (team_id, team_code, home_league_id, name, name_eng, name_since)
+INSERT INTO app.esports_team AS t (team_id, team_code, home_league_id, name, name_eng, name_since)
 VALUES
     ('gen', 'GEN', 'lck', '젠지',            'Gen.G',               NULL),
     ('hle', 'HLE', 'lck', '한화생명e스포츠', 'Hanwha Life Esports', NULL),
@@ -73,13 +73,13 @@ VALUES
 ON CONFLICT (team_id) DO UPDATE
    SET team_code = EXCLUDED.team_code, home_league_id = EXCLUDED.home_league_id,
        name = EXCLUDED.name, name_eng = EXCLUDED.name_eng,
-       name_since = COALESCE(EXCLUDED.name_since, esports_team.name_since),
+       name_since = COALESCE(EXCLUDED.name_since, t.name_since),
        updated_at = CURRENT_TIMESTAMP;
 
 -- -------------------------------------------------------------------------------------
 -- 3. 인물 (person_id = 활동명 소문자. 이미 있으면 이름·실명만 고치고 사진·국적은 그대로 둔다)
 -- -------------------------------------------------------------------------------------
-INSERT INTO person (person_id, nick_name, real_name, birth_date, nationality)
+INSERT INTO app.person AS p (person_id, nick_name, real_name, birth_date, nationality)
 VALUES
     -- Gen.G
     ('ryu',       'Ryu',       '유상욱', DATE '1994-01-28', 'KR'),
@@ -178,14 +178,14 @@ VALUES
 ON CONFLICT (person_id) DO UPDATE
    SET nick_name   = EXCLUDED.nick_name,
        real_name   = EXCLUDED.real_name,
-       birth_date  = COALESCE(EXCLUDED.birth_date, person.birth_date),
-       nationality = COALESCE(person.nationality, EXCLUDED.nationality),
+       birth_date  = COALESCE(EXCLUDED.birth_date, p.birth_date),
+       nationality = COALESCE(p.nationality, EXCLUDED.nationality),
        updated_at  = CURRENT_TIMESTAMP;
 
 -- -------------------------------------------------------------------------------------
 -- 4. 계약 (같은 사람·팀·시작일이 이미 있으면 넣지 않는다)
 -- -------------------------------------------------------------------------------------
-INSERT INTO esports_contract (person_id, team_id, role, position, contract_type, start_date, end_date, note)
+INSERT INTO app.esports_contract (person_id, team_id, role, position, contract_type, start_date, end_date, note)
 SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date::DATE, v.end_date::DATE, v.note
   FROM (VALUES
     -- Gen.G — 감독 Ryu, 코치 Lyn·Nova
@@ -286,7 +286,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('namgung',   'bro', 'PLAYER',     'SPT', 'SIGN',    '2025-11-22', '2026-11-17', NULL)
   ) AS v (person_id, team_id, role, position, contract_type, start_date, end_date, note)
  WHERE NOT EXISTS (
-        SELECT 1 FROM esports_contract c
+        SELECT 1 FROM app.esports_contract c
          WHERE c.person_id = v.person_id
            AND c.team_id = v.team_id
            AND c.start_date = v.start_date::DATE);
