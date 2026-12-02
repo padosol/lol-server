@@ -7,6 +7,7 @@ import com.example.lolserver.esports.application.port.out.PersonTimelinePort;
 import com.example.lolserver.esports.application.port.out.TeamPersistencePort;
 import com.example.lolserver.esports.domain.CareerEvent;
 import com.example.lolserver.esports.domain.Contract;
+import com.example.lolserver.esports.domain.ContractTerms;
 import com.example.lolserver.esports.domain.PersonTimeline;
 import com.example.lolserver.esports.domain.Team;
 import com.example.lolserver.esports.domain.vo.ContractType;
@@ -108,8 +109,8 @@ class PersonTimelinePersistenceAdapterTest extends EsportsPostgresTestBase {
                 VALUES ('faker', 't1', 'PLAYER', 'MID', 'SIGN', '2025-11-18', '2027-11-15');
                 """);
         Team gen = teamPersistencePort.findById("gen").orElseThrow();
-        Contract overlapping = Contract.open("faker", gen, Role.PLAYER, Position.MID, ContractType.SIGN,
-                LocalDate.of(2026, 6, 1), LocalDate.of(2026, 11, 16), null);
+        Contract overlapping = Contract.open("faker", gen, ContractType.SIGN,
+                new ContractTerms(Role.PLAYER, Position.MID, LocalDate.of(2026, 6, 1), LocalDate.of(2026, 11, 16)), null);
 
         assertThatThrownBy(() -> personTimelinePort.saveContract(overlapping))
                 .isInstanceOf(CoreException.class)

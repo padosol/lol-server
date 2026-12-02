@@ -23,8 +23,8 @@ class ContractTest {
     @DisplayName("새 계약은 팀의 조직 ID 를 물려받는다")
     @Test
     void open_팀의_조직ID를_물려받는다() {
-        Contract contract = Contract.open(PERSON, T1A, Role.PLAYER, Position.MID, ContractType.SIGN,
-                date(2026, 11, 17), date(2027, 11, 15), null);
+        Contract contract = Contract.open(PERSON, T1A, ContractType.SIGN,
+                new ContractTerms(Role.PLAYER, Position.MID, date(2026, 11, 17), date(2027, 11, 15)), null);
 
         assertThat(contract.getTeamId()).isEqualTo("t1a");
         assertThat(contract.getOrganizationId()).isEqualTo("t1");
@@ -33,8 +33,8 @@ class ContractTest {
     @DisplayName("선수 계약인데 포지션이 없으면 거부한다")
     @Test
     void open_선수인데_포지션없으면_INVALID_INPUT() {
-        assertThatThrownBy(() -> Contract.open(PERSON, T1, Role.PLAYER, null, ContractType.SIGN,
-                date(2026, 11, 17), date(2027, 11, 15), null))
+        assertThatThrownBy(() -> Contract.open(PERSON, T1, ContractType.SIGN,
+                new ContractTerms(Role.PLAYER, null, date(2026, 11, 17), date(2027, 11, 15)), null))
                 .isInstanceOf(CoreException.class)
                 .extracting("errorType").isEqualTo(ErrorType.INVALID_INPUT);
     }
@@ -42,8 +42,8 @@ class ContractTest {
     @DisplayName("코치 계약인데 포지션이 있으면 거부한다")
     @Test
     void open_코치인데_포지션있으면_INVALID_INPUT() {
-        assertThatThrownBy(() -> Contract.open(PERSON, T1, Role.COACH, Position.MID, ContractType.SIGN,
-                date(2026, 11, 17), date(2027, 11, 15), null))
+        assertThatThrownBy(() -> Contract.open(PERSON, T1, ContractType.SIGN,
+                new ContractTerms(Role.COACH, Position.MID, date(2026, 11, 17), date(2027, 11, 15)), null))
                 .isInstanceOf(CoreException.class)
                 .extracting("errorType").isEqualTo(ErrorType.INVALID_INPUT);
     }
@@ -51,8 +51,8 @@ class ContractTest {
     @DisplayName("종료일이 시작일보다 빠르면 거부한다")
     @Test
     void open_종료일이_시작일보다_빠르면_INVALID_INPUT() {
-        assertThatThrownBy(() -> Contract.open(PERSON, T1, Role.PLAYER, Position.MID, ContractType.SIGN,
-                date(2026, 11, 17), date(2026, 11, 16), null))
+        assertThatThrownBy(() -> Contract.open(PERSON, T1, ContractType.SIGN,
+                new ContractTerms(Role.PLAYER, Position.MID, date(2026, 11, 17), date(2026, 11, 16)), null))
                 .isInstanceOf(CoreException.class)
                 .extracting("errorType").isEqualTo(ErrorType.INVALID_INPUT);
     }
