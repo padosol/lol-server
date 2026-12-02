@@ -12,6 +12,10 @@ import com.example.lolserver.esports.application.model.readmodel.RosterEntryRead
 import com.example.lolserver.esports.application.model.readmodel.RosterIssueReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SeasonReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SeasonRosterReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveContractReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveFreeAgentReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveRetirementReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveWindowReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamDetailReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamMemberReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamReadModel;
@@ -23,6 +27,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +40,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     private static final String TEAM_ID = "teamId";
     private static final String PERSON_ID = "personId";
+    private static final String LEAGUE_ID = "leagueId";
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -45,13 +51,13 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     @Override
     public List<SeasonReadModel> findSeasons(String leagueId) {
-        return jdbc.query(EsportsQuerySql.SEASONS, Map.of("leagueId", leagueId), EsportsRowMappers.SEASON);
+        return jdbc.query(EsportsQuerySql.SEASONS, Map.of(LEAGUE_ID, leagueId), EsportsRowMappers.SEASON);
     }
 
     @Override
     public List<TeamReadModel> findTeams(String leagueId, boolean includeDisbanded) {
         MapSqlParameterSource params = new MapSqlParameterSource()
-                .addValue("leagueId", leagueId)
+                .addValue(LEAGUE_ID, leagueId)
                 .addValue("includeDisbanded", includeDisbanded);
         return jdbc.query(EsportsQuerySql.TEAMS, params, EsportsRowMappers.TEAM);
     }
@@ -172,6 +178,46 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
     @Override
     public List<RosterIssueReadModel> findRosterIssues() {
         return jdbc.query(EsportsQuerySql.ROSTER_ISSUES, EsportsRowMappers.ROSTER_ISSUE);
+    }
+
+    @Override
+    public Optional<StoveWindowReadModel> findStoveWindow(String leagueId) {
+        return jdbc.query(EsportsQuerySql.STOVE_WINDOW, Map.of(LEAGUE_ID, leagueId), (rs, n) ->
+                new StoveWindowReadModel(EsportsRowMappers.date(rs, "window_from"),
+                        EsportsRowMappers.date(rs, "window_to"))).stream().findFirst();
+    }
+
+    @Override
+    public List<StoveContractReadModel> findStoveContracts(String leagueId, LocalDate from, LocalDate to) {
+        return jdbc.query(EsportsQuerySql.STOVE_CONTRACTS, stoveParams(leagueId, from, to),
+                EsportsRowMappers.STOVE_CONTRACT);
+    }
+
+    @Override
+    public List<StoveFreeAgentReadModel> findStoveFreeAgents(String leagueId, LocalDate from) {
+        return jdbc.query(EsportsQuerySql.STOVE_FREE_AGENTS, stoveParams(leagueId, from, null),
+                EsportsRowMappers.STOVE_FREE_AGENT);
+    }
+
+    @Override
+    public List<StoveRetirementReadModel> findStoveRetirements(String leagueId, LocalDate from, LocalDate to) {
+        return jdbc.query(EsportsQuerySql.STOVE_RETIREMENTS, stoveParams(leagueId, from, to),
+                EsportsRowMappers.STOVE_RETIREMENT);
+    }
+
+    @Override
+    public List<TeamReadModel> findTeamsByIds(Collection<String> teamIds) {
+        if (teamIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(EsportsQuerySql.TEAMS_BY_IDS, Map.of("teamIds", teamIds), EsportsRowMappers.TEAM);
+    }
+
+    private static MapSqlParameterSource stoveParams(String leagueId, LocalDate from, LocalDate to) {
+        return new MapSqlParameterSource()
+                .addValue(LEAGUE_ID, leagueId)
+                .addValue("from", from)
+                .addValue("to", to);
     }
 
     private Optional<TeamReadModel> findTeam(String teamId) {

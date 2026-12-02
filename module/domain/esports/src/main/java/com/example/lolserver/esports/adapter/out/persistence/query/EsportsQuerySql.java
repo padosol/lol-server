@@ -214,4 +214,83 @@ final class EsportsQuerySql {
               FROM v_esports_roster_invalid
              ORDER BY problem, person_id NULLS LAST, at_date NULLS LAST
             """;
+
+    static final String TEAMS_BY_IDS = SELECT + TEAM_COLUMNS
+            + " FROM esports_team t WHERE t.team_id IN (:teamIds) ORDER BY t.team_code";
+
+    /** 가장 최근에 끝난 시즌의 다음 날 ~ 그 뒤에 시작하는 시즌의 전날. */
+    static final String STOVE_WINDOW = """
+            SELECT s.end_date + 1 AS window_from,
+                   (SELECT MIN(n.start_date) - 1
+                      FROM esports_season n
+                     WHERE n.league_id = s.league_id AND n.start_date > s.end_date) AS window_to
+              FROM esports_season s
+             WHERE s.league_id = :leagueId AND s.end_date < CURRENT_DATE
+             ORDER BY s.end_date DESC
+             LIMIT 1
+            """;
+
+    /** 기간에 시작한 정식 계약 + 그 사람의 직전 정식 계약. 새 팀이나 직전 팀이 리그 팀인 것만. */
+    static final String STOVE_CONTRACTS = """
+            SELECT n.person_id, p.nick_name, p.image_url, n.role, n.position, n.contract_type, n.start_date, n.last_day,
+                   n.team_id AS to_team_id, n.organization_id AS to_organization_id,
+                   (nt.parent_team_id IS NOT NULL) AS to_is_child,
+                   prev.team_id AS from_team_id, prev.organization_id AS from_organization_id,
+                   COALESCE(prev.parent_team_id IS NOT NULL, FALSE) AS from_is_child,
+                   prev.role AS from_role, prev.last_day AS from_last_day
+              FROM v_esports_contract_status n
+              JOIN person p ON p.person_id = n.person_id
+              JOIN esports_team nt ON nt.team_id = n.team_id
+              LEFT JOIN LATERAL (
+                    SELECT s.team_id, s.organization_id, t.parent_team_id, t.home_league_id, s.role, s.last_day
+                      FROM v_esports_contract_status s
+                      JOIN esports_team t ON t.team_id = s.team_id
+                     WHERE s.person_id = n.person_id AND s.contract_type <> 'LOAN' AND s.start_date < n.start_date
+                     ORDER BY s.start_date DESC
+                     LIMIT 1
+              ) prev ON TRUE
+             WHERE n.contract_type <> 'LOAN'
+               AND n.start_date >= :from
+               AND (CAST(:to AS DATE) IS NULL OR n.start_date <= CAST(:to AS DATE))
+               AND (nt.home_league_id = :leagueId OR prev.home_league_id = :leagueId)
+             ORDER BY n.start_date DESC, p.nick_name, n.person_id
+            """;
+
+    /** 리그 팀 계약이 기간 시작 전날 이후에 끝났고, 그 뒤 계약도 은퇴도 없는 사람. */
+    static final String STOVE_FREE_AGENTS = """
+            SELECT s.person_id, p.nick_name, p.image_url, s.role, s.position, s.team_id, s.last_day, s.end_reason
+              FROM v_esports_contract_status s
+              JOIN person p ON p.person_id = s.person_id
+              JOIN esports_team t ON t.team_id = s.team_id
+             WHERE s.contract_type <> 'LOAN'
+               AND t.home_league_id = :leagueId
+               AND s.status = 'ENDED'
+               AND s.last_day >= CAST(:from AS DATE) - 1
+               AND NOT EXISTS (SELECT 1 FROM esports_contract c
+                                WHERE c.person_id = s.person_id AND c.start_date > s.start_date)
+               AND NOT EXISTS (SELECT 1 FROM esports_career_event e
+                                WHERE e.person_id = s.person_id AND e.event_type = 'RETIRE'
+                                  AND e.event_date >= s.last_day)
+             ORDER BY s.last_day DESC, p.nick_name, s.person_id
+            """;
+
+    /** 기간의 은퇴. 은퇴일까지 시작한 마지막 정식 계약의 팀이 리그 팀인 것. */
+    static final String STOVE_RETIREMENTS = """
+            SELECT e.person_id, p.nick_name, p.image_url, e.event_date, last.team_id AS last_team_id
+              FROM esports_career_event e
+              JOIN person p ON p.person_id = e.person_id
+              JOIN LATERAL (
+                    SELECT c.team_id
+                      FROM esports_contract c
+                     WHERE c.person_id = e.person_id AND c.contract_type <> 'LOAN' AND c.start_date <= e.event_date
+                     ORDER BY c.start_date DESC
+                     LIMIT 1
+              ) last ON TRUE
+              JOIN esports_team t ON t.team_id = last.team_id
+             WHERE e.event_type = 'RETIRE'
+               AND e.event_date >= :from
+               AND (CAST(:to AS DATE) IS NULL OR e.event_date <= CAST(:to AS DATE))
+               AND t.home_league_id = :leagueId
+             ORDER BY e.event_date DESC, p.nick_name, e.person_id
+            """;
 }

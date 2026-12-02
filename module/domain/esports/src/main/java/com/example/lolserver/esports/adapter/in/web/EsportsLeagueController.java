@@ -4,7 +4,9 @@ import com.example.lolserver.common.web.response.ApiResponse;
 import com.example.lolserver.esports.adapter.in.web.response.LeagueResponse;
 import com.example.lolserver.esports.adapter.in.web.response.SeasonResponse;
 import com.example.lolserver.esports.adapter.in.web.response.SeasonRosterResponse;
+import com.example.lolserver.esports.adapter.in.web.response.StoveLeagueResponse;
 import com.example.lolserver.esports.application.port.in.EsportsQueryUseCase;
+import com.example.lolserver.esports.application.port.in.StoveLeagueQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +24,7 @@ import java.util.List;
 public class EsportsLeagueController {
 
     private final EsportsQueryUseCase esportsQueryUseCase;
+    private final StoveLeagueQueryUseCase stoveLeagueQueryUseCase;
 
     @GetMapping("/leagues")
     public ResponseEntity<ApiResponse<List<LeagueResponse>>> getLeagues() {
@@ -33,6 +36,13 @@ public class EsportsLeagueController {
     public ResponseEntity<ApiResponse<List<SeasonResponse>>> getSeasons(@PathVariable String leagueId) {
         return ResponseEntity.ok(ApiResponse.success(
                 esportsQueryUseCase.getSeasons(leagueId).stream().map(SeasonResponse::from).toList()));
+    }
+
+    /** 가장 최근에 끝난 시즌 뒤의 이동(최신순)·FA·은퇴. 끝난 시즌이 없으면 from 이 null 이고 목록이 비어 있다. */
+    @GetMapping("/leagues/{leagueId}/stove-league")
+    public ResponseEntity<ApiResponse<StoveLeagueResponse>> getStoveLeague(@PathVariable String leagueId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                StoveLeagueResponse.from(stoveLeagueQueryUseCase.getStoveLeague(leagueId))));
     }
 
     /** 계약 기간 ∩ 시즌 기간. 팀명은 그 시즌 당시 이름. */
