@@ -36,24 +36,23 @@ public class Contract {
     private EndReason endReason;
     private String note;
 
-    public static Contract open(String personId, Team team, Role role, Position position, ContractType type,
-                                LocalDate startDate, LocalDate endDate, String note) {
-        if (type == null) {
+    public static Contract open(String personId, Team team, ContractType type, ContractTerms terms, String note) {
+        if (type == null || terms == null) {
             throw new CoreException(ErrorType.INVALID_INPUT);
         }
-        validateTerms(role, position, startDate, endDate);
-        if (type == ContractType.LOAN && role != Role.PLAYER) {
+        validateTerms(terms.role(), terms.position(), terms.startDate(), terms.endDate());
+        if (type == ContractType.LOAN && terms.role() != Role.PLAYER) {
             throw new CoreException(ErrorType.NOT_A_PLAYER);
         }
         return Contract.builder()
                 .personId(personId)
                 .teamId(team.getTeamId())
                 .organizationId(team.organizationId())
-                .role(role)
-                .position(position)
+                .role(terms.role())
+                .position(terms.position())
                 .contractType(type)
-                .startDate(startDate)
-                .endDate(endDate)
+                .startDate(terms.startDate())
+                .endDate(terms.endDate())
                 .note(note)
                 .build();
     }
