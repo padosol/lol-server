@@ -33,6 +33,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class EsportsQueryAdapter implements EsportsQueryPort {
 
+    private static final String TEAM_ID = "teamId";
+    private static final String PERSON_ID = "personId";
+
     private final NamedParameterJdbcTemplate jdbc;
 
     @Override
@@ -58,7 +61,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
         return findTeam(teamId).map(team -> {
             String organizationId = team.parentTeamId() != null ? team.parentTeamId() : team.teamId();
             MapSqlParameterSource params = new MapSqlParameterSource()
-                    .addValue("teamId", teamId)
+                    .addValue(TEAM_ID, teamId)
                     .addValue("organizationId", organizationId);
             return new TeamDetailReadModel(team,
                     jdbc.query(EsportsQuerySql.TEAM_PAST_NAMES, params, EsportsRowMappers.TEAM_NAME),
@@ -68,7 +71,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     @Override
     public TeamRosterReadModel findCurrentRoster(String teamId) {
-        Map<String, String> params = Map.of("teamId", teamId);
+        Map<String, String> params = Map.of(TEAM_ID, teamId);
         List<RosterEntryReadModel> entries =
                 jdbc.query(EsportsQuerySql.CURRENT_ROSTER, params, EsportsRowMappers.ROSTER_ENTRY);
         return new TeamRosterReadModel(teamId,
@@ -79,8 +82,8 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     @Override
     public List<TeamMemberReadModel> findTeamMembers(String teamId) {
-        return jdbc.query(EsportsQuerySql.TEAM_MEMBERS, Map.of("teamId", teamId), (rs, n) -> new TeamMemberReadModel(
-                EsportsRowMappers.tenure(rs), EsportsRowMappers.date(rs, "team_start_date"),
+        return jdbc.query(EsportsQuerySql.TEAM_MEMBERS, Map.of(TEAM_ID, teamId), (rs, n) -> new TeamMemberReadModel(
+                EsportsRowMappers.readTenure(rs), EsportsRowMappers.date(rs, "team_start_date"),
                 EsportsRowMappers.date(rs, "team_last_day")));
     }
 
@@ -88,7 +91,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
     public List<SeasonRosterReadModel> findSeasonRoster(String seasonId, String teamId) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("seasonId", seasonId)
-                .addValue("teamId", teamId);
+                .addValue(TEAM_ID, teamId);
         return jdbc.query(EsportsQuerySql.SEASON_ROSTER, params, EsportsRowMappers.SEASON_ROSTER);
     }
 
@@ -102,7 +105,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
                 .addValue("all", command.includeWithoutHistory())
                 .addValue("status", command.status() != null ? command.status().name() : null)
                 .addValue("role", command.role() != null ? command.role().name() : null)
-                .addValue("teamId", command.teamId())
+                .addValue(TEAM_ID, command.teamId())
                 .addValue("endingBy", command.contractEndingBy())
                 .addValue("size", size)
                 .addValue("offset", (long) page * size);
@@ -117,18 +120,18 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     @Override
     public Optional<PersonProfileReadModel> findPersonProfile(String personId) {
-        Map<String, String> params = Map.of("personId", personId);
+        Map<String, String> params = Map.of(PERSON_ID, personId);
         return jdbc.query(EsportsQuerySql.PERSON_PROFILE, params, (rs, n) -> new PersonProfileReadModel(
                         rs.getString("person_id"), rs.getString("nick_name"), rs.getString("real_name"),
                         rs.getString("real_name_eng"), EsportsRowMappers.date(rs, "birth_date"),
-                        rs.getString("nationality"), rs.getString("image_url"), EsportsRowMappers.status(rs),
+                        rs.getString("nationality"), rs.getString("image_url"), EsportsRowMappers.readStatus(rs),
                         jdbc.query(EsportsQuerySql.VISIBLE_SUMMONERS, params, EsportsRowMappers.SUMMONER)))
                 .stream().findFirst();
     }
 
     @Override
     public Optional<PersonCareerReadModel> findPersonCareer(String personId) {
-        Map<String, String> params = Map.of("personId", personId);
+        Map<String, String> params = Map.of(PERSON_ID, personId);
         Integer count = jdbc.queryForObject(EsportsQuerySql.PERSON_EXISTS, params, Integer.class);
         if (count == null || count == 0) {
             return Optional.empty();
@@ -147,13 +150,13 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     @Override
     public Optional<PersonStatusReadModel> findPersonStatus(String personId) {
-        return jdbc.query(EsportsQuerySql.PERSON_STATUS, Map.of("personId", personId), EsportsRowMappers.STATUS)
+        return jdbc.query(EsportsQuerySql.PERSON_STATUS, Map.of(PERSON_ID, personId), EsportsRowMappers.STATUS)
                 .stream().findFirst();
     }
 
     @Override
     public List<ContractReadModel> findContracts(String personId) {
-        return jdbc.query(EsportsQuerySql.CONTRACTS_OF_PERSON, Map.of("personId", personId),
+        return jdbc.query(EsportsQuerySql.CONTRACTS_OF_PERSON, Map.of(PERSON_ID, personId),
                 EsportsRowMappers.CONTRACT);
     }
 
@@ -172,7 +175,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
     }
 
     private Optional<TeamReadModel> findTeam(String teamId) {
-        return jdbc.query(EsportsQuerySql.TEAM_BY_ID, Map.of("teamId", teamId), EsportsRowMappers.TEAM)
+        return jdbc.query(EsportsQuerySql.TEAM_BY_ID, Map.of(TEAM_ID, teamId), EsportsRowMappers.TEAM)
                 .stream().findFirst();
     }
 

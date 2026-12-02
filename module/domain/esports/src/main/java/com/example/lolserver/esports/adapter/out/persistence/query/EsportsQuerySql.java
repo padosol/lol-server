@@ -8,6 +8,8 @@ final class EsportsQuerySql {
     private EsportsQuerySql() {
     }
 
+    private static final String SELECT = "SELECT ";
+
     /** 포지션 순(TOP·JGL·MID·AD·SPT) → 감독 먼저 → 시작일. */
     private static final String ROSTER_ORDER = """
              ORDER BY CASE r.position WHEN 'TOP' THEN 1 WHEN 'JGL' THEN 2 WHEN 'MID' THEN 3
@@ -41,16 +43,16 @@ final class EsportsQuerySql {
              ORDER BY start_date DESC NULLS LAST, sort_order, season_id
             """;
 
-    static final String TEAMS = "SELECT " + TEAM_COLUMNS + """
+    static final String TEAMS = SELECT + TEAM_COLUMNS + """
               FROM esports_team t
              WHERE (CAST(:leagueId AS VARCHAR) IS NULL OR t.home_league_id = :leagueId)
                AND (:includeDisbanded OR t.disbanded_at IS NULL OR t.disbanded_at >= CURRENT_DATE)
              ORDER BY t.team_code
             """;
 
-    static final String TEAM_BY_ID = "SELECT " + TEAM_COLUMNS + " FROM esports_team t WHERE t.team_id = :teamId";
+    static final String TEAM_BY_ID = SELECT + TEAM_COLUMNS + " FROM esports_team t WHERE t.team_id = :teamId";
 
-    static final String ORGANIZATION_TEAMS = "SELECT " + TEAM_COLUMNS + """
+    static final String ORGANIZATION_TEAMS = SELECT + TEAM_COLUMNS + """
               FROM esports_team t
              WHERE COALESCE(t.parent_team_id, t.team_id) = :organizationId AND t.team_id <> :teamId
              ORDER BY t.parent_team_id NULLS FIRST, t.team_code
@@ -89,7 +91,7 @@ final class EsportsQuerySql {
             """;
 
     /** 이 팀을 거친 소속 기간 + 그 안에서 이 팀 계약의 첫날·마지막 날 (끝이 없는 계약이 있으면 null). */
-    static final String TEAM_MEMBERS = "SELECT " + TENURE_COLUMNS + """
+    static final String TEAM_MEMBERS = SELECT + TENURE_COLUMNS + """
                    , seg.team_start_date, seg.team_last_day
               FROM v_esports_tenure t
               JOIN person p ON p.person_id = t.person_id
@@ -145,14 +147,14 @@ final class EsportsQuerySql {
             p.person_id, p.nick_name, p.real_name, p.nationality, p.image_url, tm.team_code,
             """ + STATUS_COLUMNS;
 
-    static final String SEARCH_PERSONS = "SELECT " + PERSON_SUMMARY_COLUMNS + PERSON_FILTER + """
+    static final String SEARCH_PERSONS = SELECT + PERSON_SUMMARY_COLUMNS + PERSON_FILTER + """
              ORDER BY p.nick_name, p.person_id
              LIMIT :size OFFSET :offset
             """;
 
     static final String COUNT_PERSONS = "SELECT COUNT(*) " + PERSON_FILTER;
 
-    static final String PERSON_BY_PUUID = "SELECT " + PERSON_SUMMARY_COLUMNS + """
+    static final String PERSON_BY_PUUID = SELECT + PERSON_SUMMARY_COLUMNS + """
               FROM person_summoner s
               JOIN person p ON p.person_id = s.person_id
               LEFT JOIN v_esports_person_status st ON st.person_id = p.person_id
@@ -175,7 +177,7 @@ final class EsportsQuerySql {
              ORDER BY is_main DESC, created_at, puuid
             """;
 
-    static final String PERSON_STATUS = "SELECT " + STATUS_COLUMNS
+    static final String PERSON_STATUS = SELECT + STATUS_COLUMNS
             + " FROM v_esports_person_status st WHERE st.person_id = :personId";
 
     static final String PERSON_EXISTS = "SELECT COUNT(*) FROM person WHERE person_id = :personId";
@@ -193,7 +195,7 @@ final class EsportsQuerySql {
     static final String CONTRACTS_BY_IDS = CONTRACT_SELECT
             + " WHERE s.contract_id IN (:contractIds) ORDER BY s.start_date, s.contract_id";
 
-    static final String TENURES_OF_PERSON = "SELECT " + TENURE_COLUMNS + """
+    static final String TENURES_OF_PERSON = SELECT + TENURE_COLUMNS + """
               FROM v_esports_tenure t
               JOIN person p ON p.person_id = t.person_id
              WHERE t.person_id = :personId
