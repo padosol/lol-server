@@ -300,7 +300,8 @@ MANUAL = {
 MANUAL_DROP_FROM = {"cvmax": date(2025, 6, 1)}  # 이 날 이후 라벨 구간은 MANUAL 로 대신한다
 
 # FA 시장 개장(2026-11-17) 전에 맺은 연장 계약 — LCK 스토브리그/2026 "재계약 및 계약 연장" 표의 개장 전 칸.
-# 2026 시즌 팀 계약이 끝난 다음 날부터 RENEWAL 로 이어 붙인다.
+# 연장은 서명한 날부터 효력이 난다: 기존 계약을 서명 전날 RENEWED 로 끝내고, 서명일부터 RENEWAL 로 이어 붙인다.
+# 그래야 지난 스토브리그·시즌 중에 맺은 연장(Oner 2025-12-24 등)이 올해 스토브리그 목록에 끼지 않는다.
 # (id, 발표일, 새 만료일, 바뀐 역할 또는 None, 메모)
 EXTENSIONS = [
     ("oner", "2025-12-24", "2028-11-20", None, None),
@@ -330,10 +331,18 @@ def add_extensions(contracts, warnings):
             continue
         last = max(mine, key=lambda c: c["start"])
         note = f"{signed} 연장 계약" + (f" · {memo}" if memo else "")
+        day = date.fromisoformat(signed)
+        if day == last["end"] + timedelta(days=1):
+            pass  # 계약이 끝난 다음 날 서명 — 그대로 이어 붙인다
+        elif not (last["start"] < day <= last["end"]):
+            warnings.append(f"{pid}: 서명일 {signed} 이 마지막 계약 {last['start']}~{last['end']} 안에 없다")
+            day = last["end"] + timedelta(days=1)
+        else:
+            last["actual_end"], last["reason"] = day - timedelta(days=1), "RENEWED"
         contracts.append({
             "pid": pid, "team": last["team"], "role": role or last["role"],
             "pos": last["pos"] if (role or last["role"]) == P else None, "type": "RENEWAL",
-            "start": last["end"] + timedelta(days=1), "end": date.fromisoformat(new_end), "note": note,
+            "start": day, "end": date.fromisoformat(new_end), "note": note,
         })
 
 
@@ -534,8 +543,10 @@ def render(contracts, births, warnings):
       "       birth_date = COALESCE(EXCLUDED.birth_date, p.birth_date),\n"
       "       nationality = COALESCE(p.nationality, EXCLUDED.nationality), updated_at = CURRENT_TIMESTAMP;\n")
     w("-- 4. 계약 — 사람별 시간순. 같은 사람·팀·시작일이 이미 있으면 넣지 않는다.")
-    w("INSERT INTO app.esports_contract (person_id, team_id, role, position, contract_type, start_date, end_date, note)\n"
-      "SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date::DATE, v.end_date::DATE, v.note\n  FROM (VALUES")
+    w("INSERT INTO app.esports_contract (person_id, team_id, role, position, contract_type, start_date, end_date,\n"
+      "                                  actual_end_date, end_reason, note)\n"
+      "SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date::DATE, v.end_date::DATE,\n"
+      "       v.actual_end_date::DATE, v.end_reason, v.note\n  FROM (VALUES")
     crow = []
     last = None
     for c in sorted(contracts, key=lambda c: (list(PEOPLE).index(c["pid"]), c["start"])):
@@ -544,11 +555,12 @@ def render(contracts, births, warnings):
             crow.append(f"    -- {nick}")
             last = c["pid"]
         crow.append(f"    ({q(c['pid'])}, {q(c['team'])}, {q(c['role'])}, {q(c['pos'])}, {q(c['type'])}, "
-                    f"{q(c['start'].isoformat())}, {q(c['end'].isoformat() if c['end'] else None)}, {q(c['note'])}),")
+                    f"{q(c['start'].isoformat())}, {q(c['end'].isoformat() if c['end'] else None)}, "
+                    f"{q(c['actual_end'].isoformat() if c.get('actual_end') else None)}, {q(c.get('reason'))}, {q(c['note'])}),")
     crow[-1] = crow[-1].rstrip(",")
     # 주석 줄 바로 앞의 값 줄 끝 쉼표는 그대로 둔다(SQL 주석은 쉼표 뒤에 와도 된다)
     w("\n".join(crow))
-    w("  ) AS v (person_id, team_id, role, position, contract_type, start_date, end_date, note)\n"
+    w("  ) AS v (person_id, team_id, role, position, contract_type, start_date, end_date, actual_end_date, end_reason, note)\n"
       " WHERE NOT EXISTS (\n        SELECT 1 FROM app.esports_contract c\n"
       "         WHERE c.person_id = v.person_id AND c.team_id = v.team_id AND c.start_date = v.start_date::DATE);\n")
     w("COMMIT;")
@@ -561,7 +573,8 @@ HEADER = """-- =================================================================
 --
 -- 대상: 2026 LCK 컵 개막(2026-01-14) 등록 명단 84명. 이 사람들이 2013년부터 2026 시즌까지 거친 모든 소속을 계약으로 넣는다.
 --   기준 시점은 2026 FA 시장 개장(2026-11-17) 직전이다.
---   2026 시즌 중 이동(트레이드·샌드다운·감독 대행)과 개장 전에 맺은 연장 계약(Keria ~2029-11-19 등 15건, RENEWAL)은 들어 있다.
+--   2026 시즌 중 이동(트레이드·샌드다운·감독 대행)과 개장 전에 맺은 연장 계약(Keria ~2029-11-19 등 15건)은 들어 있다.
+--   연장은 서명일부터 RENEWAL 로 시작하고, 기존 계약은 서명 전날 RENEWED 로 끝낸다(actual_end_date).
 --   FA 시장이 열린 뒤의 재계약·이적(2026-27 스토브리그)은 넣지 않았다 — 관리자 화면 사건 입력으로 이어서 넣는다.
 --
 -- 출처 (나무위키, 2026-12-02 열람)
