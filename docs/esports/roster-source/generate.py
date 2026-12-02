@@ -299,6 +299,43 @@ MANUAL = {
 }
 MANUAL_DROP_FROM = {"cvmax": date(2025, 6, 1)}  # 이 날 이후 라벨 구간은 MANUAL 로 대신한다
 
+# FA 시장 개장(2026-11-17) 전에 맺은 연장 계약 — LCK 스토브리그/2026 "재계약 및 계약 연장" 표의 개장 전 칸.
+# 2026 시즌 팀 계약이 끝난 다음 날부터 RENEWAL 로 이어 붙인다.
+# (id, 발표일, 새 만료일, 바뀐 역할 또는 None, 메모)
+EXTENSIONS = [
+    ("oner", "2025-12-24", "2028-11-20", None, None),
+    ("lucid", "2026-02-25", "2027-11-15", None, None),
+    ("keria", "2026-04-26", "2029-11-19", None, None),
+    ("score", "2026-07-11", "2029-11-19", None, None),
+    ("perfect", "2026-10-08", "2028-11-20", None, None),
+    ("bdd", "2026-10-08", "2028-11-20", None, None),
+    ("casting", "2026-10-24", "2028-11-20", None, None),
+    ("gideon", "2026-10-24", "2027-11-15", None, None),
+    ("roamer", "2026-10-24", "2027-11-15", None, None),
+    ("teddy", "2026-10-24", "2027-11-15", None, None),
+    ("namgung", "2026-10-24", "2027-11-15", None, None),
+    ("edo", "2026-11-15", "2027-11-15", None, "총감독"),
+    ("lira", "2026-11-15", "2027-11-15", None, None),
+    ("rather", "2026-11-15", "2028-11-20", HC, "코치 → 감독"),
+    ("dudu", "2026-11-16", "2028-11-20", None, None),
+]
+
+
+def add_extensions(contracts, warnings):
+    for pid, signed, new_end, role, memo in EXTENSIONS:
+        base_team = PEOPLE[pid][2]
+        mine = [c for c in contracts if c["pid"] == pid and org(c["team"]) == org(base_team) and c["type"] != "LOAN"]
+        if not mine or mine[-1]["end"] is None:
+            warnings.append(f"{pid}: 연장할 2026 계약이 없다")
+            continue
+        last = max(mine, key=lambda c: c["start"])
+        note = f"{signed} 연장 계약" + (f" · {memo}" if memo else "")
+        contracts.append({
+            "pid": pid, "team": last["team"], "role": role or last["role"],
+            "pos": last["pos"] if (role or last["role"]) == P else None, "type": "RENEWAL",
+            "start": last["end"] + timedelta(days=1), "end": date.fromisoformat(new_end), "note": note,
+        })
+
 
 def parse_day(text, end=False):
     text = text.strip().replace("예정", "").strip().rstrip(".")
@@ -414,6 +451,7 @@ def build():
             items.append({"pid": pid, "team": team, "role": role, "pos": pos if role == P else None,
                           "type": ctype, "start": date.fromisoformat(s), "end": date.fromisoformat(e), "note": note})
         contracts.extend(resolve(pid, items, warnings))
+    add_extensions(contracts, warnings)
     return contracts, births, warnings
 
 
@@ -522,8 +560,9 @@ HEADER = """-- =================================================================
 -- =====================================================================================
 --
 -- 대상: 2026 LCK 컵 개막(2026-01-14) 등록 명단 84명. 이 사람들이 2013년부터 2026 시즌까지 거친 모든 소속을 계약으로 넣는다.
---   2026-27 스토브리그(2026-11 이후 시작한 소속)는 넣지 않았다 — 관리자 화면 사건 입력으로 이어서 넣는다.
---   2026 시즌 중 이동(트레이드·샌드다운·감독 대행)은 들어 있다.
+--   기준 시점은 2026 FA 시장 개장(2026-11-17) 직전이다.
+--   2026 시즌 중 이동(트레이드·샌드다운·감독 대행)과 개장 전에 맺은 연장 계약(Keria ~2029-11-19 등 15건, RENEWAL)은 들어 있다.
+--   FA 시장이 열린 뒤의 재계약·이적(2026-27 스토브리그)은 넣지 않았다 — 관리자 화면 사건 입력으로 이어서 넣는다.
 --
 -- 출처 (나무위키, 2026-12-02 열람)
 --   소속 기간 : 개인 문서의 "소속" 목록 (팀·역할·날짜)

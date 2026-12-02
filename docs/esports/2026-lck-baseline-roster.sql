@@ -1,10 +1,11 @@
 -- =====================================================================================
--- 2026 LCK 로스터 + 2013~2026 커리어 — 10개 팀 감독·코치·선수 84명, 계약 492건, 팀 102개
+-- 2026 LCK 로스터 + 2013~2026 커리어 — 10개 팀 감독·코치·선수 84명, 계약 507건, 팀 102개
 -- =====================================================================================
 --
 -- 대상: 2026 LCK 컵 개막(2026-01-14) 등록 명단 84명. 이 사람들이 2013년부터 2026 시즌까지 거친 모든 소속을 계약으로 넣는다.
---   2026-27 스토브리그(2026-11 이후 시작한 소속)는 넣지 않았다 — 관리자 화면 사건 입력으로 이어서 넣는다.
---   2026 시즌 중 이동(트레이드·샌드다운·감독 대행)은 들어 있다.
+--   기준 시점은 2026 FA 시장 개장(2026-11-17) 직전이다.
+--   2026 시즌 중 이동(트레이드·샌드다운·감독 대행)과 개장 전에 맺은 연장 계약(Keria ~2029-11-19 등 15건, RENEWAL)은 들어 있다.
+--   FA 시장이 열린 뒤의 재계약·이적(2026-27 스토브리그)은 넣지 않았다 — 관리자 화면 사건 입력으로 이어서 넣는다.
 --
 -- 출처 (나무위키, 2026-12-02 열람)
 --   소속 기간 : 개인 문서의 "소속" 목록 (팀·역할·날짜)
@@ -421,6 +422,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     -- Oner
     ('oner', 't1-a', 'PLAYER', 'JGL', 'SIGN', '2020-03-13', '2020-12-01', '당시 T1 Rookies'),
     ('oner', 't1', 'PLAYER', 'JGL', 'SIGN', '2020-12-02', '2026-11-17', NULL),
+    ('oner', 't1', 'PLAYER', 'JGL', 'RENEWAL', '2026-11-18', '2028-11-20', '2025-12-24 연장 계약'),
     -- Faker
     ('faker', 't1', 'PLAYER', 'MID', 'SIGN', '2013-02-13', '2029-11-19', NULL),
     -- Peyz
@@ -432,10 +434,12 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     -- Keria
     ('keria', 'drx', 'PLAYER', 'SPT', 'SIGN', '2018-08-28', '2020-11-17', '당시 DRX'),
     ('keria', 't1', 'PLAYER', 'SPT', 'SIGN', '2020-11-18', '2026-11-17', NULL),
+    ('keria', 't1', 'PLAYER', 'SPT', 'RENEWAL', '2026-11-18', '2029-11-19', '2026-04-26 연장 계약'),
     -- Score
     ('score', 'kt', 'PLAYER', 'JGL', 'SIGN', '2012-10-10', '2019-11-19', NULL),
     ('score', 'gen', 'HEAD_COACH', NULL, 'SIGN', '2021-11-25', '2023-11-22', NULL),
     ('score', 'kt', 'HEAD_COACH', NULL, 'SIGN', '2024-11-21', '2026-11-17', NULL),
+    ('score', 'kt', 'HEAD_COACH', NULL, 'RENEWAL', '2026-11-18', '2029-11-19', '2026-07-11 연장 계약'),
     -- Museong
     ('museong', 'gen', 'COACH', NULL, 'SIGN', '2021-11-25', '2023-11-21', NULL),
     ('museong', 'kt', 'COACH', NULL, 'SIGN', '2023-12-01', '2026-11-17', NULL),
@@ -452,6 +456,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('perfect', 'kt-c', 'PLAYER', 'TOP', 'SIGN', '2020-10-07', '2021-12-06', '당시 KT Academy'),
     ('perfect', 'kt-c', 'PLAYER', 'TOP', 'SIGN', '2021-12-07', '2023-11-30', NULL),
     ('perfect', 'kt', 'PLAYER', 'TOP', 'SIGN', '2023-12-01', '2026-11-17', NULL),
+    ('perfect', 'kt', 'PLAYER', 'TOP', 'RENEWAL', '2026-11-18', '2028-11-20', '2026-10-08 연장 계약'),
     -- Cuzz
     ('cuzz', 'drx', 'PLAYER', 'JGL', 'SIGN', '2016-11-30', '2019-11-17', '당시 KING-ZONE DragonX'),
     ('cuzz', 't1', 'PLAYER', 'JGL', 'SIGN', '2019-11-21', '2021-11-16', NULL),
@@ -464,6 +469,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('bdd', 'gen', 'PLAYER', 'MID', 'SIGN', '2019-11-20', '2021-11-22', NULL),
     ('bdd', 'ns', 'PLAYER', 'MID', 'SIGN', '2021-11-23', '2022-11-22', NULL),
     ('bdd', 'kt', 'PLAYER', 'MID', 'SIGN', '2022-11-23', '2026-11-17', NULL),
+    ('bdd', 'kt', 'PLAYER', 'MID', 'RENEWAL', '2026-11-18', '2028-11-20', '2026-10-08 연장 계약'),
     -- Aiming
     ('aiming', 'dn', 'PLAYER', 'AD', 'SIGN', '2017-11-20', '2019-11-18', '당시 Afreeca Freecs'),
     ('aiming', 'kt', 'PLAYER', 'AD', 'SIGN', '2019-11-19', '2020-11-17', NULL),
@@ -526,6 +532,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('lucid', 'dk-c', 'PLAYER', 'JGL', 'SIGN', '2020-11-11', '2021-05-31', '당시 DK Academy'),
     ('lucid', 'dk-c', 'PLAYER', 'JGL', 'SIGN', '2021-06-01', '2023-11-23', NULL),
     ('lucid', 'dk', 'PLAYER', 'JGL', 'SIGN', '2023-11-24', '2026-11-17', NULL),
+    ('lucid', 'dk', 'PLAYER', 'JGL', 'RENEWAL', '2026-11-18', '2027-11-15', '2026-02-25 연장 계약'),
     -- ShowMaker
     ('showmaker', 'dk', 'PLAYER', 'MID', 'SIGN', '2017-11-19', '2026-11-17', NULL),
     -- Smash
@@ -540,6 +547,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     -- Edo
     ('edo', 'bfx-y', 'HEAD_COACH', NULL, 'SIGN', '2023-12-29', '2025-11-18', NULL),
     ('edo', 'bfx', 'HEAD_COACH', NULL, 'SIGN', '2025-11-19', '2026-11-17', NULL),
+    ('edo', 'bfx', 'HEAD_COACH', NULL, 'RENEWAL', '2026-11-18', '2027-11-15', '2026-11-15 연장 계약 · 총감독'),
     -- Rather
     ('rather', 'igs', 'PLAYER', 'MID', 'SIGN', '2016-05-15', '2016-11-15', NULL),
     ('rather', 'griffin', 'PLAYER', 'MID', 'SIGN', '2017-01-10', '2020-01-19', NULL),
@@ -549,6 +557,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('rather', 't1-a', 'COACH', NULL, 'SIGN', '2024-05-28', '2024-11-27', NULL),
     ('rather', 't1-a', 'HEAD_COACH', NULL, 'SIGN', '2024-11-28', '2025-11-18', NULL),
     ('rather', 'bfx', 'COACH', NULL, 'SIGN', '2025-11-20', '2026-11-14', NULL),
+    ('rather', 'bfx', 'HEAD_COACH', NULL, 'RENEWAL', '2026-11-15', '2028-11-20', '2026-11-15 연장 계약 · 코치 → 감독'),
     -- LirA
     ('lira', 'ctu', 'PLAYER', 'JGL', 'SIGN', '2013-04-02', '2013-05-30', NULL),
     ('lira', 'kt', 'PLAYER', 'JGL', 'SIGN', '2013-05-31', '2014-02-04', '당시 KT Arrows'),
@@ -561,6 +570,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('lira', 'dn', 'COACH', NULL, 'SIGN', '2020-11-06', '2021-11-16', '당시 Afreeca Freecs'),
     ('lira', 'dig', 'COACH', NULL, 'SIGN', '2025-01-18', '2025-11-11', NULL),
     ('lira', 'bfx', 'COACH', NULL, 'SIGN', '2025-11-25', '2026-11-17', NULL),
+    ('lira', 'bfx', 'COACH', NULL, 'RENEWAL', '2026-11-18', '2027-11-15', '2026-11-15 연장 계약'),
     -- Clear
     ('clear', 'drx-c', 'PLAYER', 'TOP', 'SIGN', '2020-07-18', '2021-01-06', '당시 DRX Academy'),
     ('clear', 'drx-c', 'PLAYER', 'TOP', 'SIGN', '2021-01-07', '2023-05-22', '당시 DRX Challengers'),
@@ -749,6 +759,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     -- DuDu
     ('dudu', 'hle', 'PLAYER', 'TOP', 'SIGN', '2020-05-11', '2022-11-30', NULL),
     ('dudu', 'dn', 'PLAYER', 'TOP', 'SIGN', '2022-12-01', '2026-11-17', NULL),
+    ('dudu', 'dn', 'PLAYER', 'TOP', 'RENEWAL', '2026-11-18', '2028-11-20', '2026-11-16 연장 계약'),
     -- Pyosik
     ('pyosik', 'drx', 'PLAYER', 'JGL', 'SIGN', '2019-12-04', '2022-11-22', '당시 DRX'),
     ('pyosik', 'tl', 'PLAYER', 'JGL', 'SIGN', '2022-12-03', '2023-11-23', '당시 Team Liquid Honda'),
@@ -813,6 +824,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('casting', 'gen-a', 'PLAYER', 'TOP', 'SIGN', '2022-12-15', '2023-11-21', NULL),
     ('casting', 'kt-c', 'PLAYER', 'TOP', 'SIGN', '2024-01-03', '2025-11-18', NULL),
     ('casting', 'bro', 'PLAYER', 'TOP', 'SIGN', '2025-11-21', '2026-11-17', NULL),
+    ('casting', 'bro', 'PLAYER', 'TOP', 'RENEWAL', '2026-11-18', '2028-11-20', '2026-10-24 연장 계약'),
     -- GIDEON
     ('gideon', 'kt-c', 'PLAYER', 'JGL', 'SIGN', '2020-12-03', '2021-02-18', NULL),
     ('gideon', 'kt', 'PLAYER', 'JGL', 'SIGN', '2021-02-19', '2022-11-22', NULL),
@@ -820,6 +832,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('gideon', 'bro', 'PLAYER', 'JGL', 'SIGN', '2023-11-22', '2024-04-22', '당시 OKSavingsBank BRION'),
     ('gideon', 'ns', 'PLAYER', 'JGL', 'SIGN', '2024-11-25', '2025-11-17', NULL),
     ('gideon', 'bro', 'PLAYER', 'JGL', 'SIGN', '2025-11-21', '2026-11-17', NULL),
+    ('gideon', 'bro', 'PLAYER', 'JGL', 'RENEWAL', '2026-11-18', '2027-11-15', '2026-10-24 연장 계약'),
     -- Roamer
     ('roamer', 't1-a', 'PLAYER', 'MID', 'SIGN', '2020-08-02', '2021-01-06', '당시 T1 Rookies'),
     ('roamer', 'bro-c', 'PLAYER', 'MID', 'SIGN', '2021-01-07', '2021-11-12', NULL),
@@ -827,6 +840,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('roamer', 'tl-c', 'PLAYER', 'MID', 'SIGN', '2023-12-08', '2024-11-26', NULL),
     ('roamer', 'pain', 'PLAYER', 'MID', 'SIGN', '2025-03-19', '2025-11-17', NULL),
     ('roamer', 'bro', 'PLAYER', 'MID', 'SIGN', '2025-12-29', '2026-11-17', NULL),
+    ('roamer', 'bro', 'PLAYER', 'MID', 'RENEWAL', '2026-11-18', '2027-11-15', '2026-10-24 연장 계약'),
     -- Fisher
     ('fisher', 'bfx-y', 'PLAYER', 'MID', 'SIGN', '2022-06-26', '2022-11-04', '당시 LSB Challengers'),
     ('fisher', 'edg-y', 'PLAYER', 'MID', 'SIGN', '2022-11-05', '2022-12-17', '당시 EDG YOUTH TEAM'),
@@ -844,11 +858,13 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('teddy', 'bfx', 'PLAYER', 'AD', 'SIGN', '2023-04-12', '2023-11-21', '당시 Liiv SANDBOX'),
     ('teddy', 'drx', 'PLAYER', 'AD', 'SIGN', '2023-12-08', '2025-11-18', '당시 DRX'),
     ('teddy', 'bro', 'PLAYER', 'AD', 'SIGN', '2025-11-20', '2026-11-17', NULL),
+    ('teddy', 'bro', 'PLAYER', 'AD', 'RENEWAL', '2026-11-18', '2027-11-15', '2026-10-24 연장 계약'),
     -- Namgung
     ('namgung', 'dn-c', 'PLAYER', 'SPT', 'SIGN', '2021-05-13', '2021-07-15', '당시 AF Academy'),
     ('namgung', 'gen-a', 'PLAYER', 'SPT', 'SIGN', '2023-03-21', '2023-11-25', '당시 GEN Scholars'),
     ('namgung', 'gen-a', 'PLAYER', 'SPT', 'SIGN', '2023-11-26', '2025-11-18', NULL),
-    ('namgung', 'bro', 'PLAYER', 'SPT', 'SIGN', '2025-11-22', '2026-11-17', NULL)
+    ('namgung', 'bro', 'PLAYER', 'SPT', 'SIGN', '2025-11-22', '2026-11-17', NULL),
+    ('namgung', 'bro', 'PLAYER', 'SPT', 'RENEWAL', '2026-11-18', '2027-11-15', '2026-10-24 연장 계약')
   ) AS v (person_id, team_id, role, position, contract_type, start_date, end_date, note)
  WHERE NOT EXISTS (
         SELECT 1 FROM app.esports_contract c
