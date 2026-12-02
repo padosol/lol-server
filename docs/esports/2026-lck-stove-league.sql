@@ -102,7 +102,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
 UPDATE app.esports_contract SET actual_end_date = DATE '2026-11-24', end_reason = 'RELEASED', updated_at = CURRENT_TIMESTAMP
  WHERE person_id = 'duro' AND team_id = 'gen' AND start_date = DATE '2024-11-20';
 UPDATE app.esports_contract SET actual_end_date = DATE '2026-11-16', end_reason = 'RENEWED', updated_at = CURRENT_TIMESTAMP
- WHERE person_id = 'vicla' AND team_id = 'bfx' AND start_date = DATE '2024-11-22';
+ WHERE person_id = 'vicla' AND team_id = 'bfx' AND start_date = DATE '2025-06-21';
 UPDATE app.esports_contract SET actual_end_date = DATE '2026-11-16', end_reason = 'RENEWED', updated_at = CURRENT_TIMESTAMP
  WHERE person_id = 'minit' AND team_id = 'dn' AND start_date = DATE '2025-11-18';
 UPDATE app.esports_contract SET actual_end_date = DATE '2026-11-16', end_reason = 'RENEWED', updated_at = CURRENT_TIMESTAMP

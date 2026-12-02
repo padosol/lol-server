@@ -130,6 +130,7 @@ TEAMS = {
     # 그 밖
     "psg": ("PSG", "PSG Talon", "PSG Talon", "pcs", None, None),
     "fw": ("FW", "Flash Wolves", "Flash Wolves", "pcs", None, None),
+    "cfo": ("CFO", "CTBC Flying Oyster", "CTBC Flying Oyster", "pcs", None, None),
     "kungfu": ("TKF", "Team KungFu", "Team KungFu", None, None, None),
     "aegis": ("AEG", "Aegis", "Aegis", None, None, None),
     "xten": ("XTEN", "XTEN Esports", "XTEN Esports", None, None, None),
@@ -188,7 +189,7 @@ LABEL_TEAM = {
     "100 Thieves": "100t", "100 Academy": "100a", "Phoenix1": "p1", "Team EnVyUs": "nv", "Clutch Gaming": "cg",
     "Immortals": "imt", "Team SoloMid": "tsm", "Cloud9": "c9", "Echo Fox": "fox", "Counter Logic Gaming": "clg",
     "FlyQuest": "fly", "Dignitas": "dig", "Team Liquid Honda": "tl", "TL Challengers": "tl-c", "eUnited": "eun",
-    "PSG Talon": "psg", "Flash Wolves": "fw", "Team KungFu": "kungfu", "Aegis": "aegis", "XTEN Esports": "xten",
+    "PSG Talon": "psg", "CTBC Flying Oyster": "cfo", "Flash Wolves": "fw", "Team KungFu": "kungfu", "Aegis": "aegis", "XTEN Esports": "xten",
     "Sengoku Gaming": "sg", "Crest Gaming Act": "cga", "DetonatioN FocusMe": "dfm", "paiN Gaming": "pain",
     "Estral Esports": "estral", "All Knights": "ak", "Galatasaray Esports": "gs", "Beşiktaş Esports": "bjk",
     "Team AURORA": "aurora", "YouthCrew Esports": "youthcrew",
@@ -229,7 +230,7 @@ PEOPLE = {
     "peyz": ("Peyz", "김수환", "t1", P, "AD", "2028-11-21"),
     "keria": ("Keria", "류민석", "t1", P, "SPT", "2026-11-17"),
     "score": ("Score", "고동빈", "kt", HC, "JGL", "2026-11-17"),
-    "museong": ("Museong", "김무성", "kt", C, None, "2026-11-17"),
+    "museong": ("Museong", "김무성", "kt", C, None, "2027-11-15"),
     "sonstar": ("Sonstar", "손승익", "kt", C, "AD", "2026-11-17"),
     "perfect": ("PerfecT", "이승민", "kt", P, "TOP", "2026-11-17"),
     "cuzz": ("Cuzz", "문우찬", "kt", P, "JGL", "2026-11-17"),
@@ -237,6 +238,7 @@ PEOPLE = {
     "aiming": ("Aiming", "김하람", "kt", P, "AD", "2026-11-17"),
     "ghost": ("Ghost", "장용준", "kt", P, "SPT", "2026-11-17"),
     "pollu": ("Pollu", "오동규", "kt", P, "SPT", "2026-11-16"),
+    "effort": ("Effort", "이상호", "kt", P, "SPT", "2026-11-17"),  # 2군 출발, 2026-03-30 콜업
     "cvmax": ("cvMax", "김대호", "dk", HC, "TOP", "2026-11-17"),
     "poohmandu": ("PoohManDu", "이정현", "dk", C, "SPT", "2026-11-17"),
     "hachani": ("Hachani", "하승찬", "dk", C, "SPT", "2026-11-17"),
@@ -286,6 +288,7 @@ PEOPLE = {
     "gideon": ("GIDEON", "김민성", "bro", P, "JGL", "2026-11-17"),
     "roamer": ("Roamer", "조우진", "bro", P, "MID", "2026-11-17"),
     "fisher": ("Fisher", "이정태", "bro", P, "MID", None),
+    "pungyeon": ("Pungyeon", "이종혁", "bro", P, "MID", "2026-11-17"),  # 2026-06-29 합류
     "teddy": ("Teddy", "박진성", "bro", P, "AD", "2026-11-17"),
     "namgung": ("Namgung", "남궁성훈", "bro", P, "SPT", "2026-11-17"),
 }
@@ -297,7 +300,11 @@ MANUAL = {
         ("dk", HC, "2025-11-18", "2026-11-17", "RENEWAL", "감독 승격 재계약"),
     ],
 }
-MANUAL_DROP_FROM = {"cvmax": date(2025, 6, 1)}  # 이 날 이후 라벨 구간은 MANUAL 로 대신한다
+MANUAL_DROP_FROM = {"cvmax": date(2025, 6, 1)}
+# 2026 기본 계약에 남길 메모
+BASE_NOTE = {
+    "museong": "만료일은 개인 문서(2027-11-15 예정)·2026 FA 현황 표(명단 없음) 기준 — 2025 재계약(~2026-11-17) 뒤 연장 시점 미확인",
+}  # 이 날 이후 라벨 구간은 MANUAL 로 대신한다
 
 # FA 시장 개장(2026-11-17) 전에 맺은 연장 계약 — LCK 스토브리그/2026 "재계약 및 계약 연장" 표의 개장 전 칸.
 # 연장은 서명한 날부터 효력이 난다: 기존 계약을 서명 전날 RENEWED 로 끝내고, 서명일부터 RENEWAL 로 이어 붙인다.
@@ -338,7 +345,7 @@ def add_extensions(contracts, warnings):
             warnings.append(f"{pid}: 서명일 {signed} 이 마지막 계약 {last['start']}~{last['end']} 안에 없다")
             day = last["end"] + timedelta(days=1)
         else:
-            last["actual_end"], last["reason"] = day - timedelta(days=1), "RENEWED"
+            last["actual"], last["reason"] = day - timedelta(days=1), "RENEWED"
         contracts.append({
             "pid": pid, "team": last["team"], "role": role or last["role"],
             "pos": last["pos"] if (role or last["role"]) == P else None, "type": "RENEWAL",
@@ -441,6 +448,8 @@ def build():
             if team == base_team and start <= SEASON_START and (open_end or end >= SEASON_START):
                 if open_end or end >= date(2026, 11, 1):
                     end = date.fromisoformat(base_end) if base_end else None
+                if pid in BASE_NOTE:
+                    memo = " · ".join(x for x in (memo, BASE_NOTE[pid]) if x)
             elif open_end:
                 end = None
             if role == P and pos is None:
@@ -469,10 +478,11 @@ def org(team):
 
 
 def resolve(pid, items, warnings):
-    """한 사람의 정식 계약이 겹치지 않게 정리한다. 같은 구단 안에 통째로 들어간 짧은 구간(콜업·샌드다운)은 뺀다."""
+    """한 사람의 정식 계약이 겹치지 않게 정리한다.
+    같은 구단 안에 통째로 들어간 구간(콜업·샌드다운)은 계약을 나눠 MOVE 로 잇는다(split_nested)."""
     loans = [i for i in items if i["type"] == "LOAN"]
     main = sorted((i for i in items if i["type"] != "LOAN"), key=lambda i: (i["start"], -(i["end"] or date.max).toordinal()))
-    kept = []
+    kept, nested = [], []
     for cur in main:
         if kept:
             prev = kept[-1]
@@ -482,12 +492,50 @@ def resolve(pid, items, warnings):
                 if cur_end <= prev_end:
                     if org(cur["team"]) != org(prev["team"]):
                         warnings.append(f"{pid}: 다른 구단 구간이 안에 들어감 — 뺌 {cur['team']} {cur['start']}")
+                    elif cur["team"] != prev["team"]:
+                        nested.append(cur)
                     continue
                 prev["end"] = cur["start"] - timedelta(days=1)
                 if prev["end"] < prev["start"]:
                     kept.pop()
         kept.append(cur)
+    for seg in sorted(nested, key=lambda i: i["start"]):
+        split_nested(pid, kept, seg, warnings)
     return kept + loans
+
+
+def last_day(c):
+    return c.get("actual") or c["end"] or date.max
+
+
+def split_nested(pid, kept, seg, warnings):
+    """seg(같은 구단의 다른 팀 구간)가 들어 있는 계약을 [앞 | seg | 뒤] 로 나눈다.
+    나눈 계약은 만료일(end)이 같고, 앞 계약은 MOVED 로 끝나며 뒤 계약은 MOVE 다.
+    개인 문서의 구간 끝 날짜는 다음 구간 시작일과 같게 적혀 있어, 복귀 계약은 seg 끝 날짜부터 시작한다."""
+    hosts = [c for c in kept if org(c["team"]) == org(seg["team"]) and c["start"] <= seg["start"] <= last_day(c)]
+    if not hosts:
+        warnings.append(f"{pid}: 콜업·샌드다운 구간의 원계약을 못 찾음 {seg['team']} {seg['start']}")
+        return
+    host = hosts[-1]
+    if host["team"] == seg["team"]:
+        return
+    s, e = seg["start"], seg["end"]
+    tail = e is None or e >= last_day(host) - timedelta(days=1)
+    if not tail and e <= s:
+        warnings.append(f"{pid}: 하루짜리 콜업·샌드다운 구간은 뺌 {seg['team']} {s}")
+        return
+    i = kept.index(host)
+    parts = []
+    if s > host["start"]:
+        parts.append({**host, "actual": s - timedelta(days=1), "reason": "MOVED"})
+    mid = {**seg, "type": "MOVE" if parts else host["type"], "end": host["end"],
+           "actual": host.get("actual"), "reason": host.get("reason"),
+           "note": seg["note"] if parts else (host["note"] or seg["note"])}
+    parts.append(mid)
+    if not tail:
+        mid["actual"], mid["reason"] = e - timedelta(days=1), "MOVED"
+        parts.append({**host, "type": "MOVE", "start": e, "note": None})
+    kept[i:i + 1] = parts
 
 
 def q(v):
@@ -556,7 +604,7 @@ def render(contracts, births, warnings):
             last = c["pid"]
         crow.append(f"    ({q(c['pid'])}, {q(c['team'])}, {q(c['role'])}, {q(c['pos'])}, {q(c['type'])}, "
                     f"{q(c['start'].isoformat())}, {q(c['end'].isoformat() if c['end'] else None)}, "
-                    f"{q(c['actual_end'].isoformat() if c.get('actual_end') else None)}, {q(c.get('reason'))}, {q(c['note'])}),")
+                    f"{q(c['actual'].isoformat() if c.get('actual') else None)}, {q(c.get('reason'))}, {q(c['note'])}),")
     crow[-1] = crow[-1].rstrip(",")
     # 주석 줄 바로 앞의 값 줄 끝 쉼표는 그대로 둔다(SQL 주석은 쉼표 뒤에 와도 된다)
     w("\n".join(crow))
@@ -571,7 +619,8 @@ HEADER = """-- =================================================================
 -- 2026 LCK 로스터 + 2013~2026 커리어 — 10개 팀 감독·코치·선수 {persons}명, 계약 {contracts}건, 팀 {teams}개
 -- =====================================================================================
 --
--- 대상: 2026 LCK 컵 개막(2026-01-14) 등록 명단 84명. 이 사람들이 2013년부터 2026 시즌까지 거친 모든 소속을 계약으로 넣는다.
+-- 대상: 2026 LCK 컵 개막(2026-01-14) 등록 명단 84명 + 시즌 중 1군에 합류한 선수 2명(Effort·Pungyeon, 2026 FA 현황 표의 1군 칸).
+--   이 사람들이 2013년부터 2026 시즌까지 거친 모든 소속을 계약으로 넣는다.
 --   기준 시점은 2026 FA 시장 개장(2026-11-17) 직전이다.
 --   2026 시즌 중 이동(트레이드·샌드다운·감독 대행)과 개장 전에 맺은 연장 계약(Keria ~2029-11-19 등 15건)은 들어 있다.
 --   연장은 서명일부터 RENEWAL 로 시작하고, 기존 계약은 서명 전날 RENEWED 로 끝낸다(actual_end_date).
@@ -587,19 +636,21 @@ HEADER = """-- =================================================================
 --   * 같은 구단의 옛 이름은 한 팀으로 묶고 계약 note 에 "당시 이름" 을 남겼다 (SK telecom T1 → T1, Samsung Galaxy → Gen.G,
 --     KING-ZONE·Longzhu → DRX, Afreeca·KWANGDONG FREECS → DN, Liiv SANDBOX → BNK FEARX, ROX Tigers → 한화생명).
 --   * 2군·아카데미(Rookies·Academy·Youth·Challengers)는 구단마다 2군 팀 하나로 묶고 1군을 상위 팀으로 둔다.
---   * 같은 구단 안에서 통째로 겹치는 짧은 구간(1군 콜업·2군 샌드다운)은 뺐다. 앞뒤로 겹치면 앞 계약을 다음 계약 전날에 끝냈다.
+--   * 같은 구단 안에서 통째로 겹치는 구간(1군 콜업·2군 샌드다운)은 계약을 나눴다: 앞 계약은 MOVED 로 끝내고 이어지는 계약은 MOVE,
+--     만료일(end_date)은 그대로 둔다. 앞뒤로 겹치면 앞 계약을 다음 계약 전날에 끝냈다.
+--   * 분석관은 넣지 않는다(LCK 등록상 '분석' — 예: KRX Saroo, DNS Millimas).
 --   * 계약 종류는 SIGN(임대는 LOAN). 실제 이적·재계약 구분은 나무위키 목록에 없어 넣지 않았다.
 --   * 아마추어 대회(KeG)·연습생·병역·분석관·사무국장 구간과 2013년 전에 끝난 소속은 뺐다.
 --
 -- 실행: psql 로 실행한다(앱 부팅 때 자동 실행되지 않는다).
---   ★ 이 파일은 84명의 계약을 지우고 처음부터 다시 만든다(2026 기본 로스터 SQL 을 대신한다).
---     관리자 화면에서 이 84명에게 계약·사건(스토브리그 등)을 넣은 뒤에는 다시 실행하지 않는다 — 그 입력도 지워진다.
+--   ★ 이 파일은 86명의 계약을 지우고 처음부터 다시 만든다(2026 기본 로스터 SQL 을 대신한다).
+--     관리자 화면에서 이 86명에게 계약·사건(스토브리그 등)을 넣은 뒤에는 다시 실행하지 않는다 — 그 입력도 지워진다.
 -- 실행 뒤 SELECT * FROM app.v_esports_roster_invalid; 가 0행이어야 한다.
 -- =====================================================================================
 
 BEGIN;
 
--- 0. 84명의 기존 계약을 지운다 (기본 로스터 SQL 로 넣은 계약 포함). 커리어 사건·소환사 연결은 건드리지 않는다.
+-- 0. 86명의 기존 계약을 지운다 (기본 로스터 SQL 로 넣은 계약 포함). 커리어 사건·소환사 연결은 건드리지 않는다.
 DELETE FROM app.esports_contract WHERE person_id IN ({person_ids});
 
 -- (로컬 전용, 필요할 때만) 시험용으로 넣었던 jeus(최우제 중복) 정리
