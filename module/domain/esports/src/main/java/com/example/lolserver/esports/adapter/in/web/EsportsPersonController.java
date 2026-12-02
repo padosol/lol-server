@@ -47,7 +47,7 @@ public class EsportsPersonController {
         // 검색창이 비어 있을 때 오는 q= 는 "검색어 없음" 이다 — 그대로 두면 '%%' 가 이력 없는 인물까지 목록에 섞는다
         String keyword = StringUtils.hasText(q) ? q.trim() : null;
         PersonSearchCommand command = new PersonSearchCommand(keyword, status, role, teamId, contractEndingBy,
-                page, Math.min(size, MAX_PAGE_SIZE));
+                false, page, Math.min(size, MAX_PAGE_SIZE));
         return ResponseEntity.ok(ApiResponse.success(PageResponse.of(
                 esportsQueryUseCase.searchPersons(command).map(PersonSummaryResponse::from))));
     }

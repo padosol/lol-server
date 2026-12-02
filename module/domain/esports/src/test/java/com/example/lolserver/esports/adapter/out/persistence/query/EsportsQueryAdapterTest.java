@@ -170,6 +170,18 @@ class EsportsQueryAdapterTest extends EsportsPostgresTestBase {
         });
     }
 
+    @DisplayName("관리자 목록은 검색어가 없어도 이력 없는 인물을 상태 없이 넣는다")
+    @Test
+    void searchPersons_관리자목록은_이력없는인물도_나온다() {
+        PageResult<PersonSummaryReadModel> admin = queryPort.searchPersons(
+                new PersonSearchCommand(null, null, null, null, null, true, 0, 50));
+
+        assertThat(admin.content()).extracting(PersonSummaryReadModel::personId).contains("p_creator", "p_up");
+        assertThat(admin.content()).filteredOn(p -> p.personId().equals("p_creator"))
+                .singleElement().satisfies(p -> assertThat(p.status()).isNull());
+        assertThat(admin.totalElements()).isEqualTo(admin.content().size());
+    }
+
     @DisplayName("상태와 계약 종료일로 거른다 (스토브리그 만료 예정자)")
     @Test
     void searchPersons_상태와_계약종료일로_거른다() {
@@ -237,6 +249,6 @@ class EsportsQueryAdapterTest extends EsportsPostgresTestBase {
     }
 
     private static PersonSearchCommand search(String q, PersonStatus status, LocalDate contractEndingBy) {
-        return new PersonSearchCommand(q, status, null, null, contractEndingBy, 0, 50);
+        return new PersonSearchCommand(q, status, null, null, contractEndingBy, false, 0, 50);
     }
 }

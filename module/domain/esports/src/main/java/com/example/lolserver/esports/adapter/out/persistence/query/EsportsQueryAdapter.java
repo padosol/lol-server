@@ -102,6 +102,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("q", command.q())
                 .addValue("pattern", command.q() != null ? "%" + escapeLike(command.q()) + "%" : null)
+                .addValue("all", command.includeWithoutHistory())
                 .addValue("status", command.status() != null ? command.status().name() : null)
                 .addValue("role", command.role() != null ? command.role().name() : null)
                 .addValue(TEAM_ID, command.teamId())
