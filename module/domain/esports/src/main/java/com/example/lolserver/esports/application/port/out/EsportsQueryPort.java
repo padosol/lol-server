@@ -11,11 +11,16 @@ import com.example.lolserver.esports.application.model.readmodel.PersonSummaryRe
 import com.example.lolserver.esports.application.model.readmodel.RosterIssueReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SeasonReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SeasonRosterReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveContractReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveFreeAgentReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveRetirementReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveWindowReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamDetailReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamMemberReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamRosterReadModel;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -53,4 +58,18 @@ public interface EsportsQueryPort {
     List<ContractReadModel> findContractsByIds(Collection<Long> contractIds);
 
     List<RosterIssueReadModel> findRosterIssues();
+
+    /** 리그의 가장 최근에 끝난 시즌 다음 날 ~ 다음 시즌 시작 전날. 끝난 시즌이 없으면 empty. */
+    Optional<StoveWindowReadModel> findStoveWindow(String leagueId);
+
+    /** 기간에 시작한 계약(임대 제외) 중 새 팀이나 직전 팀이 리그 팀인 것. 시작일 내림차순. to 가 null 이면 끝이 없다. */
+    List<StoveContractReadModel> findStoveContracts(String leagueId, LocalDate from, LocalDate to);
+
+    /** 리그 팀 계약이 from 전날 이후에 끝났고 그 뒤 계약이 없는 사람. 은퇴한 사람은 뺀다. */
+    List<StoveFreeAgentReadModel> findStoveFreeAgents(String leagueId, LocalDate from);
+
+    /** 기간의 은퇴 중 직전 계약 팀이 리그 팀인 것. */
+    List<StoveRetirementReadModel> findStoveRetirements(String leagueId, LocalDate from, LocalDate to);
+
+    List<TeamReadModel> findTeamsByIds(Collection<String> teamIds);
 }

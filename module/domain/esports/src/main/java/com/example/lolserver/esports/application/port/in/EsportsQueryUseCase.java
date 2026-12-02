@@ -8,6 +8,7 @@ import com.example.lolserver.esports.application.model.readmodel.PersonProfileRe
 import com.example.lolserver.esports.application.model.readmodel.PersonSummaryReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SeasonReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SeasonRosterReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveLeagueReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamDetailReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamMemberReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamReadModel;
@@ -40,4 +41,7 @@ public interface EsportsQueryUseCase {
 
     /** 공개 계정으로 연결된 인물. 연결이 없거나 비공개면 404. */
     PersonSummaryReadModel getPersonByPuuid(String puuid);
+
+    /** 리그의 스토브리그 — 가장 최근에 끝난 시즌 뒤의 이동·FA·은퇴. 없는 리그면 404. */
+    StoveLeagueReadModel getStoveLeague(String leagueId);
 }

@@ -10,6 +10,9 @@ import com.example.lolserver.esports.application.model.readmodel.RosterEntryRead
 import com.example.lolserver.esports.application.model.readmodel.RosterIssueReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SeasonReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SeasonRosterReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveContractReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveFreeAgentReadModel;
+import com.example.lolserver.esports.application.model.readmodel.StoveRetirementReadModel;
 import com.example.lolserver.esports.application.model.readmodel.SummonerLinkReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamNameReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamReadModel;
@@ -128,6 +131,23 @@ final class EsportsRowMappers {
                 rs.getString("next_team_id"), date(rs, "next_start_date"), rs.getString("rights_team_id"),
                 date(rs, "rights_until"));
     }
+
+    static final RowMapper<StoveContractReadModel> STOVE_CONTRACT = (rs, n) -> new StoveContractReadModel(
+            rs.getString("person_id"), rs.getString("nick_name"), rs.getString("image_url"),
+            enumOf(Role.class, rs.getString("role")), enumOf(Position.class, rs.getString("position")),
+            enumOf(ContractType.class, rs.getString("contract_type")), date(rs, "start_date"), date(rs, "last_day"),
+            rs.getString("to_team_id"), rs.getString("to_organization_id"), rs.getBoolean("to_is_child"),
+            rs.getString("from_team_id"), rs.getString("from_organization_id"), rs.getBoolean("from_is_child"),
+            enumOf(Role.class, rs.getString("from_role")), date(rs, "from_last_day"));
+
+    static final RowMapper<StoveFreeAgentReadModel> STOVE_FREE_AGENT = (rs, n) -> new StoveFreeAgentReadModel(
+            rs.getString("person_id"), rs.getString("nick_name"), rs.getString("image_url"),
+            enumOf(Role.class, rs.getString("role")), enumOf(Position.class, rs.getString("position")),
+            rs.getString("team_id"), date(rs, "last_day"), enumOf(EndReason.class, rs.getString("end_reason")));
+
+    static final RowMapper<StoveRetirementReadModel> STOVE_RETIREMENT = (rs, n) -> new StoveRetirementReadModel(
+            rs.getString("person_id"), rs.getString("nick_name"), rs.getString("image_url"),
+            date(rs, "event_date"), rs.getString("last_team_id"));
 
     static LocalDate date(ResultSet rs, String column) throws SQLException {
         Date value = rs.getDate(column);
