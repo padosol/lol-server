@@ -7,7 +7,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -17,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 /**
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.verify;
  */
 class S3EsportsImageStorageAdapterTest {
 
-    private final S3Client s3Client = Mockito.mock(S3Client.class);
+    private final S3Client s3Client = mock(S3Client.class);
     private final EsportsImageStorageProperties properties = new EsportsImageStorageProperties();
     private S3EsportsImageStorageAdapter adapter;
 

@@ -27,10 +27,11 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "esports.image-storage")
 public class EsportsImageStorageProperties {
 
-    private String bucket = "mmrtr-esports";
+    /** 값은 api-local.yml·api-prod.yml 이 준다. 설정이 빠지면 업로드가 실패할 뿐 다른 경로에 쓰지 않는다. */
+    private String bucket;
 
-    /** 환경을 가르는 키 prefix. 기본값은 로컬 값이라 설정이 빠져도 운영 경로에 쓰지 않는다. */
-    private String keyRoot = "esports/dev";
+    /** 환경을 가르는 키 prefix(esports/dev · esports/prod). */
+    private String keyRoot;
 
     /** CloudFront 배포 주소. */
     private String baseUrl;
