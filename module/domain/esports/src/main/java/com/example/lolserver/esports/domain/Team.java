@@ -61,7 +61,10 @@ public class Team {
      * 현재 이름 시작일은 nameSince → foundedAt → previousNameFrom 순으로 정한다.
      */
     public TeamNameHistory rename(TeamName newName, LocalDate renamedOn, LocalDate previousNameFrom, String note) {
-        LocalDate validFrom = nameSince != null ? nameSince : foundedAt != null ? foundedAt : previousNameFrom;
+        LocalDate validFrom = nameSince;
+        if (validFrom == null) {
+            validFrom = foundedAt != null ? foundedAt : previousNameFrom;
+        }
         if (validFrom == null || renamedOn == null || !renamedOn.isAfter(validFrom)) {
             throw new CoreException(ErrorType.INVALID_INPUT);
         }

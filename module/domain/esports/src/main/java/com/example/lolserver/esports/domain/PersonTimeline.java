@@ -67,7 +67,8 @@ public class PersonTimeline {
         if (role == Role.PLAYER && retiredOn(date)) {
             throw new CoreException(ErrorType.PERSON_RETIRED);
         }
-        return add(Contract.open(personId, team, role, position, ContractType.SIGN, date, endDate, note));
+        ContractTerms terms = new ContractTerms(role, position, date, endDate);
+        return add(Contract.open(personId, team, ContractType.SIGN, terms, note));
     }
 
     /**
@@ -82,7 +83,8 @@ public class PersonTimeline {
                 .findFirst()
                 .orElseThrow(() -> new CoreException(ErrorType.NOT_A_CONTINUATION));
         validateSameRoleGroup(prev, role);
-        Contract renewal = Contract.open(personId, team, role, position, ContractType.RENEWAL, date, endDate, note);
+        ContractTerms terms = new ContractTerms(role, position, date, endDate);
+        Contract renewal = Contract.open(personId, team, ContractType.RENEWAL, terms, note);
         if (prev.lastDay() == null || prev.lastDay().isAfter(dayBefore)) {
             end(prev, dayBefore, EndReason.RENEWED);
         }
@@ -100,7 +102,8 @@ public class PersonTimeline {
             throw new CoreException(ErrorType.SAME_ORGANIZATION);
         }
         validateSameRoleGroup(prev, role);
-        Contract transfer = Contract.open(personId, team, role, position, ContractType.TRANSFER, date, endDate, note);
+        ContractTerms terms = new ContractTerms(role, position, date, endDate);
+        Contract transfer = Contract.open(personId, team, ContractType.TRANSFER, terms, note);
         Optional<Contract> loan = loanOn(date);
         if (loan.isPresent() && !loan.get().getOrganizationId().equals(team.organizationId())) {
             throw new CoreException(ErrorType.ALREADY_ON_LOAN);
@@ -129,8 +132,8 @@ public class PersonTimeline {
         if (loanOn(date).isPresent()) {
             throw new CoreException(ErrorType.ALREADY_ON_LOAN);
         }
-        Contract moved = Contract.open(personId, team, role, position, ContractType.MOVE, date,
-                prev.getEndDate(), note);
+        ContractTerms terms = new ContractTerms(role, position, date, prev.getEndDate());
+        Contract moved = Contract.open(personId, team, ContractType.MOVE, terms, note);
         end(prev, date.minusDays(1), EndReason.MOVED);
         return add(moved);
     }
@@ -159,7 +162,8 @@ public class PersonTimeline {
             throw new CoreException(ErrorType.ALREADY_ON_LOAN);
         }
         Position loanPosition = position != null ? position : parent.getPosition();
-        return add(Contract.open(personId, team, Role.PLAYER, loanPosition, ContractType.LOAN, date, endDate, note));
+        ContractTerms terms = new ContractTerms(Role.PLAYER, loanPosition, date, endDate);
+        return add(Contract.open(personId, team, ContractType.LOAN, terms, note));
     }
 
     /** 임대 조기 복귀. 임대를 그날 RECALLED 로 끝낸다. */
@@ -199,7 +203,7 @@ public class PersonTimeline {
             loanOn(date).ifPresent(loan -> end(loan, date, EndReason.RETIRED));
         });
         String teamId = main.map(Contract::getTeamId).orElse(null);
-        return record(CareerEvent.of(personId, CareerEventType.RETIRE, date, teamId, null, note, sourceUrl));
+        return recordEvent(CareerEvent.of(personId, CareerEventType.RETIRE, date, teamId, null, note, sourceUrl));
     }
 
     /** 은퇴 번복. 은퇴 상태일 때만. */
@@ -207,7 +211,7 @@ public class PersonTimeline {
         if (!retiredOn(date)) {
             throw new CoreException(ErrorType.PERSON_NOT_RETIRED);
         }
-        return record(CareerEvent.of(personId, CareerEventType.UNRETIRE, date, null, null, note, sourceUrl));
+        return recordEvent(CareerEvent.of(personId, CareerEventType.UNRETIRE, date, null, null, note, sourceUrl));
     }
 
     /** 활동 중단 (휴식·출장정지·군 입대·개인 사유). 계약은 그대로다. */
@@ -216,7 +220,7 @@ public class PersonTimeline {
             throw new CoreException(ErrorType.ALREADY_INACTIVE);
         }
         String teamId = mainContractOn(date).map(Contract::getTeamId).orElse(null);
-        return record(CareerEvent.of(personId, CareerEventType.HIATUS, date, teamId, reason, note, sourceUrl));
+        return recordEvent(CareerEvent.of(personId, CareerEventType.HIATUS, date, teamId, reason, note, sourceUrl));
     }
 
     /** 활동 재개. 활동 중단 상태일 때만. ({@code return} 은 예약어라 이름이 다르다) */
@@ -224,7 +228,7 @@ public class PersonTimeline {
         if (!inactiveOn(date)) {
             throw new CoreException(ErrorType.NOT_INACTIVE);
         }
-        return record(CareerEvent.of(personId, CareerEventType.RETURN, date, null, null, note, sourceUrl));
+        return recordEvent(CareerEvent.of(personId, CareerEventType.RETURN, date, null, null, note, sourceUrl));
     }
 
     // ── 조회 도우미 ──
@@ -280,7 +284,7 @@ public class PersonTimeline {
         }
     }
 
-    CareerEvent record(CareerEvent event) {
+    CareerEvent recordEvent(CareerEvent event) {
         events.add(event);
         newEvents.add(event);
         return event;
