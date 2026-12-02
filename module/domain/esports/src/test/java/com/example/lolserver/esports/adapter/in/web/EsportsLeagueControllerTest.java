@@ -9,6 +9,7 @@ import com.example.lolserver.esports.application.model.readmodel.StoveLeagueRead
 import com.example.lolserver.esports.application.model.readmodel.StoveMoveReadModel;
 import com.example.lolserver.esports.application.model.readmodel.TeamReadModel;
 import com.example.lolserver.esports.application.port.in.EsportsQueryUseCase;
+import com.example.lolserver.esports.application.port.in.StoveLeagueQueryUseCase;
 import com.example.lolserver.esports.domain.vo.ContractType;
 import com.example.lolserver.esports.domain.vo.EndReason;
 import com.example.lolserver.esports.domain.vo.Position;
@@ -36,9 +37,12 @@ class EsportsLeagueControllerTest extends RestDocsSupport {
     @Mock
     private EsportsQueryUseCase esportsQueryUseCase;
 
+    @Mock
+    private StoveLeagueQueryUseCase stoveLeagueQueryUseCase;
+
     @Override
     protected Object initController() {
-        return new EsportsLeagueController(esportsQueryUseCase);
+        return new EsportsLeagueController(esportsQueryUseCase, stoveLeagueQueryUseCase);
     }
 
     @DisplayName("리그 목록 API")
@@ -84,7 +88,7 @@ class EsportsLeagueControllerTest extends RestDocsSupport {
     @DisplayName("스토브리그 API — 이동·FA·은퇴와 목록에 나오는 팀")
     @Test
     void getStoveLeague_200() throws Exception {
-        given(esportsQueryUseCase.getStoveLeague("lck")).willReturn(new StoveLeagueReadModel(
+        given(stoveLeagueQueryUseCase.getStoveLeague("lck")).willReturn(new StoveLeagueReadModel(
                 "lck", LocalDate.of(2026, 9, 14), null,
                 List.of(new StoveMoveReadModel("zeus", "Zeus", null, Role.PLAYER, Position.TOP,
                         StoveMoveType.TRANSFER, LocalDate.of(2026, 11, 25), "hle", Role.PLAYER, "t1",

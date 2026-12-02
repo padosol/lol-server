@@ -40,6 +40,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     private static final String TEAM_ID = "teamId";
     private static final String PERSON_ID = "personId";
+    private static final String LEAGUE_ID = "leagueId";
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -50,13 +51,13 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     @Override
     public List<SeasonReadModel> findSeasons(String leagueId) {
-        return jdbc.query(EsportsQuerySql.SEASONS, Map.of("leagueId", leagueId), EsportsRowMappers.SEASON);
+        return jdbc.query(EsportsQuerySql.SEASONS, Map.of(LEAGUE_ID, leagueId), EsportsRowMappers.SEASON);
     }
 
     @Override
     public List<TeamReadModel> findTeams(String leagueId, boolean includeDisbanded) {
         MapSqlParameterSource params = new MapSqlParameterSource()
-                .addValue("leagueId", leagueId)
+                .addValue(LEAGUE_ID, leagueId)
                 .addValue("includeDisbanded", includeDisbanded);
         return jdbc.query(EsportsQuerySql.TEAMS, params, EsportsRowMappers.TEAM);
     }
@@ -181,7 +182,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     @Override
     public Optional<StoveWindowReadModel> findStoveWindow(String leagueId) {
-        return jdbc.query(EsportsQuerySql.STOVE_WINDOW, Map.of("leagueId", leagueId), (rs, n) ->
+        return jdbc.query(EsportsQuerySql.STOVE_WINDOW, Map.of(LEAGUE_ID, leagueId), (rs, n) ->
                 new StoveWindowReadModel(EsportsRowMappers.date(rs, "window_from"),
                         EsportsRowMappers.date(rs, "window_to"))).stream().findFirst();
     }
@@ -214,7 +215,7 @@ public class EsportsQueryAdapter implements EsportsQueryPort {
 
     private static MapSqlParameterSource stoveParams(String leagueId, LocalDate from, LocalDate to) {
         return new MapSqlParameterSource()
-                .addValue("leagueId", leagueId)
+                .addValue(LEAGUE_ID, leagueId)
                 .addValue("from", from)
                 .addValue("to", to);
     }

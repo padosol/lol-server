@@ -6,6 +6,7 @@ import com.example.lolserver.esports.adapter.in.web.response.SeasonResponse;
 import com.example.lolserver.esports.adapter.in.web.response.SeasonRosterResponse;
 import com.example.lolserver.esports.adapter.in.web.response.StoveLeagueResponse;
 import com.example.lolserver.esports.application.port.in.EsportsQueryUseCase;
+import com.example.lolserver.esports.application.port.in.StoveLeagueQueryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +24,7 @@ import java.util.List;
 public class EsportsLeagueController {
 
     private final EsportsQueryUseCase esportsQueryUseCase;
+    private final StoveLeagueQueryUseCase stoveLeagueQueryUseCase;
 
     @GetMapping("/leagues")
     public ResponseEntity<ApiResponse<List<LeagueResponse>>> getLeagues() {
@@ -40,7 +42,7 @@ public class EsportsLeagueController {
     @GetMapping("/leagues/{leagueId}/stove-league")
     public ResponseEntity<ApiResponse<StoveLeagueResponse>> getStoveLeague(@PathVariable String leagueId) {
         return ResponseEntity.ok(ApiResponse.success(
-                StoveLeagueResponse.from(esportsQueryUseCase.getStoveLeague(leagueId))));
+                StoveLeagueResponse.from(stoveLeagueQueryUseCase.getStoveLeague(leagueId))));
     }
 
     /** 계약 기간 ∩ 시즌 기간. 팀명은 그 시즌 당시 이름. */

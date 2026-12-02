@@ -215,7 +215,7 @@ final class EsportsQuerySql {
              ORDER BY problem, person_id NULLS LAST, at_date NULLS LAST
             """;
 
-    static final String TEAMS_BY_IDS = "SELECT " + TEAM_COLUMNS
+    static final String TEAMS_BY_IDS = SELECT + TEAM_COLUMNS
             + " FROM esports_team t WHERE t.team_id IN (:teamIds) ORDER BY t.team_code";
 
     /** 가장 최근에 끝난 시즌의 다음 날 ~ 그 뒤에 시작하는 시즌의 전날. */

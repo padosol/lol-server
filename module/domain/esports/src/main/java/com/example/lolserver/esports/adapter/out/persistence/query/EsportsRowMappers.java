@@ -48,6 +48,7 @@ final class EsportsRowMappers {
     private static final String POSITION = "position";
     private static final String CONTRACT_TYPE = "contract_type";
     private static final String LAST_DAY = "last_day";
+    private static final String END_REASON = "end_reason";
 
     private EsportsRowMappers() {
     }
@@ -108,7 +109,7 @@ final class EsportsRowMappers {
             enumOf(ContractType.class, rs.getString(CONTRACT_TYPE)), date(rs, START_DATE),
             date(rs, "end_date"), date(rs, "actual_end_date"), date(rs, LAST_DAY),
             enumOf(ContractStatus.class, rs.getString("status")),
-            enumOf(EndReason.class, rs.getString("end_reason")), rs.getString("note"));
+            enumOf(EndReason.class, rs.getString(END_REASON)), rs.getString("note"));
 
     static final RowMapper<CareerEventReadModel> CAREER_EVENT = (rs, n) -> new CareerEventReadModel(
             rs.getLong("event_id"), enumOf(CareerEventType.class, rs.getString("event_type")),
@@ -123,7 +124,7 @@ final class EsportsRowMappers {
         return new TenureReadModel(
                 rs.getString(PERSON_ID), rs.getString(NICK_NAME), rs.getString("organization_id"),
                 rs.getBoolean("as_player"), date(rs, START_DATE), date(rs, LAST_DAY),
-                enumOf(EndReason.class, rs.getString("end_reason")), rs.getInt("contract_count"),
+                enumOf(EndReason.class, rs.getString(END_REASON)), rs.getInt("contract_count"),
                 rs.getInt("renewal_count"), rs.getBoolean("loan"),
                 strings(rs, "roles").stream().map(Role::valueOf).toList(), strings(rs, "team_ids"));
     }
@@ -144,20 +145,20 @@ final class EsportsRowMappers {
     }
 
     static final RowMapper<StoveContractReadModel> STOVE_CONTRACT = (rs, n) -> new StoveContractReadModel(
-            rs.getString("person_id"), rs.getString("nick_name"), rs.getString("image_url"),
-            enumOf(Role.class, rs.getString("role")), enumOf(Position.class, rs.getString("position")),
-            enumOf(ContractType.class, rs.getString("contract_type")), date(rs, "start_date"), date(rs, "last_day"),
+            rs.getString(PERSON_ID), rs.getString(NICK_NAME), rs.getString(IMAGE_URL),
+            enumOf(Role.class, rs.getString("role")), enumOf(Position.class, rs.getString(POSITION)),
+            enumOf(ContractType.class, rs.getString(CONTRACT_TYPE)), date(rs, START_DATE), date(rs, LAST_DAY),
             rs.getString("to_team_id"), rs.getString("to_organization_id"), rs.getBoolean("to_is_child"),
             rs.getString("from_team_id"), rs.getString("from_organization_id"), rs.getBoolean("from_is_child"),
             enumOf(Role.class, rs.getString("from_role")), date(rs, "from_last_day"));
 
     static final RowMapper<StoveFreeAgentReadModel> STOVE_FREE_AGENT = (rs, n) -> new StoveFreeAgentReadModel(
-            rs.getString("person_id"), rs.getString("nick_name"), rs.getString("image_url"),
-            enumOf(Role.class, rs.getString("role")), enumOf(Position.class, rs.getString("position")),
-            rs.getString("team_id"), date(rs, "last_day"), enumOf(EndReason.class, rs.getString("end_reason")));
+            rs.getString(PERSON_ID), rs.getString(NICK_NAME), rs.getString(IMAGE_URL),
+            enumOf(Role.class, rs.getString("role")), enumOf(Position.class, rs.getString(POSITION)),
+            rs.getString(TEAM_ID), date(rs, LAST_DAY), enumOf(EndReason.class, rs.getString(END_REASON)));
 
     static final RowMapper<StoveRetirementReadModel> STOVE_RETIREMENT = (rs, n) -> new StoveRetirementReadModel(
-            rs.getString("person_id"), rs.getString("nick_name"), rs.getString("image_url"),
+            rs.getString(PERSON_ID), rs.getString(NICK_NAME), rs.getString(IMAGE_URL),
             date(rs, "event_date"), rs.getString("last_team_id"));
 
     static LocalDate date(ResultSet rs, String column) throws SQLException {
