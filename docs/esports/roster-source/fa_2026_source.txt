@@ -1,0 +1,21 @@
+# 나무위키 LCK 스토브리그/2026 — "2026 LCK 스토브리그 팀별 FA 현황" 표 (2026-12-02 열람)
+# 팀|감독|코치|TOP|JGL|MID|BOT|SPT — 한 칸에 여러 명이면 공백으로 나눈다. ~ = 취소선(개장 전·후 재계약)
+GEN|-|Lyn Nova|Kiin|Canyon|-|-|Duro
+HLE|Homme|Sin|Zeus|Kanavi|-|-|Delight
+HLEC|-|-|~Panther|~Jackal|Cracker Valient|~Pyeonsik|Bluffing
+T1|kkOma Tom|Mata ~Easyhoon|Doran|~Oner|-|-|~Keria
+T1A|~DooTi|~Nagne|Haetae ~Guardian|~Painter Carim|Guti|Cypher ~Eclipse|Cloud
+DK|~cvMax|PoohManDu Hachani|Siwoo|~Lucid|~ShowMaker|~Smash|Career
+DKC|Woong|Sungmin|-|Solid|Garden|Wayne|Loopy
+KT|~Score|Sonstar|~PerfecT|Cuzz|~Bdd|Jiwoo|Effort
+KTC|Spark|Lilac|-|Sylvie|-|Ghost|Pollu
+BFX|~Edo|~Rather ~Lira|Clear|Raptor|~VicLa Daystar|Taeyoon|Kellin
+BFXY|-|Dopil ~Key|Kangin|Zephyr ~Grizzly|MG|Slayer|Luon
+BRO|-|Duke|~Casting|~GIDEON|~Roamer Pungyeon|~Teddy|~Namgung
+BROC|-|~Ssumday Cheoni|DDahyuk|Dinai|Tempester|~OddEye|~PlanB
+NS|-|Crazy|~Kingen|Sponge|Scout ~Calix|Diable|Lehends
+NSC|-|~bonO|~Janus|-|SeTab|~Lucy|Pleata
+KRX|Joker|NaeHyun Saroo|Frog|Willer Vincenzo|Ucal|Aiming|Andil
+KRXC|-|Frozen Catch|Rich|Winner|-|-|Minous
+DNS|oDin ~Ggoong|~Minit Millimas|~DuDu|Pyosik Sharvel|Clozer|-|Peter Life
+DNSC|RapidStar|~Cube|Lancer|DDoiV|-|Enosh Revenge|Quantum
