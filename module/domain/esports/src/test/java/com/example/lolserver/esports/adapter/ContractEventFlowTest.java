@@ -7,6 +7,7 @@ import com.example.lolserver.esports.application.ContractCorrectionService;
 import com.example.lolserver.esports.application.ContractEventService;
 import com.example.lolserver.esports.application.command.ContractCommand;
 import com.example.lolserver.esports.application.command.CorrectContractCommand;
+import com.example.lolserver.esports.application.command.DatedCommand;
 import com.example.lolserver.esports.application.command.MoveCommand;
 import com.example.lolserver.esports.application.model.readmodel.ContractReadModel;
 import com.example.lolserver.esports.application.model.resultmodel.ContractEventResultModel;
@@ -81,6 +82,27 @@ class ContractEventFlowTest extends EsportsPostgresTestBase {
         assertThat(transferred.status().nextTeamId()).isEqualTo("gen");
         assertThat(moved.contracts()).filteredOn(c -> c.contractType() == ContractType.MOVE).singleElement()
                 .satisfies(c -> assertThat(c.endDate()).isEqualTo(today.plusDays(700)));
+        assertThat(esportsQueryPort.findRosterIssues()).noneMatch(issue -> "faker".equals(issue.personId()));
+    }
+
+    @DisplayName("만료 전 해지 뒤 같은 날 다른 팀 이적 — 해지가 전날 TRANSFERRED 로 바뀌어 DB 제약·검증 뷰를 통과한다")
+    @Test
+    void 해지_후_같은날_이적이_DB제약을_통과한다() {
+        events.renew("faker", new ContractCommand("t1", Role.PLAYER, Position.MID, today.minusDays(2),
+                today.plusDays(360), null));
+        events.release("faker", new DatedCommand(today.plusDays(10), null, null));
+
+        ContractEventResultModel transferred = events.transfer("faker", new ContractCommand("gen", Role.PLAYER,
+                Position.MID, today.plusDays(10), today.plusDays(700), null));
+
+        assertThat(transferred.contracts()).filteredOn(c -> c.contractType() == ContractType.RENEWAL).singleElement()
+                .satisfies(c -> {
+                    assertThat(c.endReason()).isEqualTo(EndReason.TRANSFERRED);
+                    assertThat(c.actualEndDate()).isEqualTo(today.plusDays(9));
+                });
+        assertThat(transferred.contracts()).filteredOn(c -> c.contractType() == ContractType.TRANSFER)
+                .singleElement()
+                .satisfies(c -> assertThat(c.startDate()).isEqualTo(today.plusDays(10)));
         assertThat(esportsQueryPort.findRosterIssues()).noneMatch(issue -> "faker".equals(issue.personId()));
     }
 

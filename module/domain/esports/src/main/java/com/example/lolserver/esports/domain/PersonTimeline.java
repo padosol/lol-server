@@ -94,22 +94,29 @@ public class PersonTimeline {
     /**
      * 이적(트레이드). 효력일에도 이어지던 정식 계약을 전날 TRANSFERRED 로 끝내고 다른 조직에 TRANSFER 계약을 만든다.
      * 임차팀으로 이적하면(구매 선택권) 임대도 함께 끝난다. 다른 팀에 임대 중이면 이적시킬 수 없다.
+     *
+     * <p>만료 전 해지(방출)가 먼저 기록됐어도, 해지의 마지막 날이 효력일 전날·당일이면 해지 후 이적으로 보고
+     * 그 해지를 전날 TRANSFERRED 로 바꿔 적는다. 해지 뒤 공백이 있으면 이적이 아니라 FA 입단이다.
      */
     public Contract transfer(Team team, Role role, Position position, LocalDate date, LocalDate endDate,
                              String note) {
-        Contract prev = runningContract(date);
+        Optional<Contract> released = releasedJustBefore(date);
+        Contract prev = released.orElseGet(() -> runningContract(date));
         if (prev.getOrganizationId().equals(team.organizationId())) {
             throw new CoreException(ErrorType.SAME_ORGANIZATION);
         }
         validateSameRoleGroup(prev, role);
         ContractTerms terms = new ContractTerms(role, position, date, endDate);
         Contract transfer = Contract.open(personId, team, ContractType.TRANSFER, terms, note);
+        LocalDate dayBefore = date.minusDays(1);
+        released.ifPresent(r -> restateReleaseAsTransfer(r, dayBefore));
         Optional<Contract> loan = loanOn(date);
         if (loan.isPresent() && !loan.get().getOrganizationId().equals(team.organizationId())) {
             throw new CoreException(ErrorType.ALREADY_ON_LOAN);
         }
-        LocalDate dayBefore = date.minusDays(1);
-        end(prev, dayBefore, EndReason.TRANSFERRED);
+        if (released.isEmpty()) {
+            end(prev, dayBefore, EndReason.TRANSFERRED);
+        }
         loan.ifPresent(l -> end(l, dayBefore, EndReason.TRANSFERRED));
         return add(transfer);
     }
@@ -241,6 +248,15 @@ public class PersonTimeline {
                 .orElseThrow(() -> new CoreException(ErrorType.NO_ACTIVE_CONTRACT));
     }
 
+    /** 이적 효력일 전날·당일에 방출(해지)로 끝난 정식 계약 — 해지 후 이적이면 이 계약을 이적으로 끝낸다. */
+    Optional<Contract> releasedJustBefore(LocalDate date) {
+        LocalDate dayBefore = date.minusDays(1);
+        return contracts.stream()
+                .filter(c -> !c.isLoan() && c.getEndReason() == EndReason.RELEASED)
+                .filter(c -> c.getActualEndDate().equals(dayBefore) || c.getActualEndDate().equals(date))
+                .findFirst();
+    }
+
     Optional<Contract> mainContractOn(LocalDate date) {
         return contracts.stream().filter(c -> !c.isLoan() && c.isEffectiveOn(date)).findFirst();
     }
@@ -279,6 +295,29 @@ public class PersonTimeline {
 
     void end(Contract contract, LocalDate lastDay, EndReason reason) {
         contract.endEarly(lastDay, reason);
+        markEnded(contract);
+    }
+
+    /**
+     * 해지 후 이적. 해지를 이적 전날 TRANSFERRED 로 바꿔 적고, 같은 날 함께 해지된 임대는
+     * 원 계약을 넘지 않도록 이적 전날까지로 맞춘다(사유는 그대로 RELEASED).
+     */
+    private void restateReleaseAsTransfer(Contract released, LocalDate dayBefore) {
+        LocalDate releasedOn = released.getActualEndDate();
+        if (releasedOn.isAfter(dayBefore)) {
+            contracts.stream()
+                    .filter(c -> c.isLoan() && c.getEndReason() == EndReason.RELEASED
+                            && releasedOn.equals(c.getActualEndDate()))
+                    .forEach(loan -> {
+                        loan.restateRelease(dayBefore, EndReason.RELEASED);
+                        markEnded(loan);
+                    });
+        }
+        released.restateRelease(dayBefore, EndReason.TRANSFERRED);
+        markEnded(released);
+    }
+
+    private void markEnded(Contract contract) {
         if (!endedContracts.contains(contract) && !newContracts.contains(contract)) {
             endedContracts.add(contract);
         }

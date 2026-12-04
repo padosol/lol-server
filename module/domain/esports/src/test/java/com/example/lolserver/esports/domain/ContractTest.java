@@ -101,4 +101,25 @@ class ContractTest {
         assertThat(contract.lastDay()).isEqualTo(date(2026, 5, 31));
         assertThat(contract.getPosition()).isEqualTo(Position.TOP);
     }
+
+    @DisplayName("방출로 끝난 계약만 종료를 다시 적을 수 있고, 마지막 날은 앞당기기만 한다")
+    @Test
+    void restateRelease_방출만_앞당겨_다시적는다() {
+        Contract released = endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.RELEASED);
+        Contract transferred = endedPlayer(2L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.TRANSFERRED);
+
+        assertThatThrownBy(() -> transferred.restateRelease(date(2026, 11, 23), EndReason.TRANSFERRED))
+                .isInstanceOf(CoreException.class)
+                .extracting("errorType").isEqualTo(ErrorType.CONTRACT_PERIOD_CONFLICT);
+        assertThatThrownBy(() -> released.restateRelease(date(2026, 11, 25), EndReason.TRANSFERRED))
+                .isInstanceOf(CoreException.class)
+                .extracting("errorType").isEqualTo(ErrorType.NO_ACTIVE_CONTRACT);
+
+        released.restateRelease(date(2026, 11, 23), EndReason.TRANSFERRED);
+
+        assertThat(released.lastDay()).isEqualTo(date(2026, 11, 23));
+        assertThat(released.getEndReason()).isEqualTo(EndReason.TRANSFERRED);
+    }
 }

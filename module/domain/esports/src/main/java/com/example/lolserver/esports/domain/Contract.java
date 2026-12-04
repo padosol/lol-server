@@ -91,6 +91,21 @@ public class Contract {
         this.endReason = reason;
     }
 
+    /**
+     * 방출(해지)로 기록된 조기 종료를 다시 적는다 — 해지 뒤 바로 다른 팀으로 이적한 경우.
+     * 마지막 날은 그대로 두거나 앞당길 수만 있다.
+     */
+    public void restateRelease(LocalDate lastDay, EndReason reason) {
+        if (endReason != EndReason.RELEASED) {
+            throw new CoreException(ErrorType.CONTRACT_PERIOD_CONFLICT);
+        }
+        if (lastDay.isBefore(startDate) || lastDay.isAfter(actualEndDate)) {
+            throw new CoreException(ErrorType.NO_ACTIVE_CONTRACT);
+        }
+        this.actualEndDate = lastDay;
+        this.endReason = reason;
+    }
+
     /** 오입력 정정. 사건 규칙을 거치지 않으므로 다른 계약과의 겹침은 DB 제약이 최종 방어한다. */
     public void correct(LocalDate startDate, LocalDate endDate, LocalDate actualEndDate, EndReason endReason,
                         Position position, String note) {

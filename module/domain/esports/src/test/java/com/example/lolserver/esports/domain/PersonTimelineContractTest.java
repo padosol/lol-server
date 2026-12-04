@@ -225,6 +225,86 @@ class PersonTimelineContractTest {
                 null), ErrorType.CONTRACT_PERIOD_CONFLICT);
     }
 
+    @DisplayName("만료 전 해지(방출) 다음 날 다른 팀으로 이적하면 해지를 이적으로 바꿔 적는다")
+    @Test
+    void transfer_해지_다음날_이적은_해지를_TRANSFERRED로_바꾼다() {
+        Contract released = endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.RELEASED);
+        PersonTimeline timeline = timeline(List.of(released));
+
+        Contract moved = timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 11, 25), date(2028, 11, 20),
+                null);
+
+        assertThat(released.getActualEndDate()).isEqualTo(date(2026, 11, 24));
+        assertThat(released.getEndReason()).isEqualTo(EndReason.TRANSFERRED);
+        assertThat(moved.getContractType()).isEqualTo(ContractType.TRANSFER);
+        assertThat(moved.getStartDate()).isEqualTo(date(2026, 11, 25));
+        assertThat(timeline.endedContracts()).containsExactly(released);
+        assertThat(timeline.newContracts()).containsExactly(moved);
+    }
+
+    @DisplayName("해지와 이적의 효력일이 같으면 해지를 이적 전날 TRANSFERRED 로 바꿔 적는다")
+    @Test
+    void transfer_해지_당일_이적은_전날_TRANSFERRED로_앞당긴다() {
+        Contract released = endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.RELEASED);
+        PersonTimeline timeline = timeline(List.of(released));
+
+        timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 11, 24), date(2028, 11, 20), null);
+
+        assertThat(released.getActualEndDate()).isEqualTo(date(2026, 11, 23));
+        assertThat(released.getEndReason()).isEqualTo(EndReason.TRANSFERRED);
+    }
+
+    @DisplayName("해지와 함께 끝난 임대도 이적 전날까지로 맞춘다")
+    @Test
+    void transfer_해지_당일_이적은_함께_끝난_임대도_앞당긴다() {
+        Contract released = endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.RELEASED);
+        Contract loan = Contract.builder().contractId(2L).personId(PERSON).teamId("gena").organizationId("gen")
+                .role(Role.PLAYER).position(Position.MID).contractType(ContractType.LOAN)
+                .startDate(date(2026, 6, 1)).endDate(date(2027, 5, 31))
+                .actualEndDate(date(2026, 11, 24)).endReason(EndReason.RELEASED).build();
+        PersonTimeline timeline = timeline(List.of(released, loan));
+
+        Team other = Team.builder().teamId("hle").teamCode("HLE").gameCode("lol").name("HLE").build();
+        timeline.transfer(other, Role.PLAYER, Position.MID, date(2026, 11, 24), date(2028, 11, 20), null);
+
+        assertThat(loan.getActualEndDate()).isEqualTo(date(2026, 11, 23));
+        assertThat(loan.getEndReason()).isEqualTo(EndReason.RELEASED);
+        assertThat(timeline.endedContracts()).containsExactlyInAnyOrder(released, loan);
+    }
+
+    @DisplayName("해지 뒤 공백이 있으면 이적이 아니라 FA 입단이다")
+    @Test
+    void transfer_해지뒤_공백이면_NO_ACTIVE_CONTRACT() {
+        PersonTimeline timeline = timeline(List.of(endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.RELEASED)));
+
+        assertError(() -> timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 12, 1), date(2028, 11, 20),
+                null), ErrorType.NO_ACTIVE_CONTRACT);
+    }
+
+    @DisplayName("해지된 팀과 같은 조직으로는 이적할 수 없다")
+    @Test
+    void transfer_해지뒤_같은조직이면_SAME_ORGANIZATION() {
+        PersonTimeline timeline = timeline(List.of(endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.RELEASED)));
+
+        assertError(() -> timeline.transfer(T1A, Role.PLAYER, Position.MID, date(2026, 11, 25), date(2028, 11, 20),
+                null), ErrorType.SAME_ORGANIZATION);
+    }
+
+    @DisplayName("이적·은퇴 등 해지가 아닌 조기 종료 다음 날에는 이적할 수 없다")
+    @Test
+    void transfer_해지가_아닌_조기종료_다음날이면_NO_ACTIVE_CONTRACT() {
+        PersonTimeline timeline = timeline(List.of(endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.RETIRED)));
+
+        assertError(() -> timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 11, 25), date(2028, 11, 20),
+                null), ErrorType.NO_ACTIVE_CONTRACT);
+    }
+
     // ── 팀 내 이동 ──
 
     @DisplayName("콜업하면 CL 계약은 전날 MOVED 로 끝나고 1군 MOVE 계약이 end_date 를 물려받는다")
