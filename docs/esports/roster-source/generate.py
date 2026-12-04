@@ -57,23 +57,20 @@ TEAMS = {
     "dn-c": ("DNSC", "DN 수퍼스 챌린저스", "DNS Challengers", "lck_cl", "dn", None),
     "bro-c": ("BROC", "한진 브리온 챌린저스", "BRO Challengers", "lck_cl", "bro", None),
     # 국내 — 해체·다른 리그 (홈 리그 없음: 공개 LCK 목록에 나오지 않게)
+    # 지금 LCK 구단의 옛 이름(MVP Ozone → 젠지, 나진·콩두·hyFresh BLADE → 브리온, I Gaming Star·ES Sharks → 농심)은
+    # 따로 두지 않고 그 구단에 묶는다. 이름·해체일 연표는 team_lineage.py.
     "griffin": ("GRF", "그리핀", "Griffin", None, None, None),
     "jag": ("JAG", "진에어 그린윙스", "Jin Air Greenwings", None, None, None),
-    "najin": ("NJE", "나진 e엠파이어", "NaJin e-mFire", None, None, None),
     "cj": ("CJ", "CJ 엔투스", "CJ Entus", None, None, None),
-    "mvp": ("MVP", "MVP 오존", "MVP Ozone", None, None, None),
     "bbq": ("BBQ", "bbq 올리버스", "bbq OLIVERS", None, None, None),
     "sbenu": ("SBENU", "스베누 코리아", "SBENU KOREA", None, None, None),
     "ever8": ("EW", "에버8 위너스", "Ever8 Winners", None, None, None),
-    "stardust": ("SD", "스타더스트", "StarDust", None, None, None),
+    "stardust": ("SP", "설해원 프린스", "SeolHaeOne Prince", None, None, None),
     "srb": ("SRB", "서라벌 게이밍", "SEORABEOL Gaming", None, None, None),
-    "hfb": ("HFB", "하이프레시 블레이드", "hyFresh BLADE", None, None, None),
     "hungry": ("HGY", "Hungry", "Hungry", None, None, None),
     "darkwolves": ("DWV", "Dark Wolves", "Dark Wolves", None, None, None),
-    "igs": ("IGS", "I Gaming Star", "I Gaming Star", None, None, None),
     "banplz": ("BPZ", "BAN PLZ", "BAN PLZ", None, None, None),
     "ctu": ("CTU", "CTU", "CTU", None, None, None),
-    "kongdoo": ("KDM", "콩두 몬스터", "KONGDOO MONSTER", None, None, None),
     "hou": ("HOU", "HOU Gaming", "HOU Gaming", None, None, None),
     "gcbusan": ("GCB", "GC 부산", "GC Busan", None, None, None),
     "vsg": ("VSG", "VSG", "VSG", None, None, None),
@@ -110,7 +107,6 @@ TEAMS = {
     "mil": ("MIL", "Millenium", "Millenium", "lec", None, None),
     "roc": ("ROC", "Team ROCCAT", "Team ROCCAT", "lec", None, None),
     "gia": ("GIA", "Giants Gaming", "Giants Gaming", "lec", None, None),
-    "sharks": ("ESS", "ES Sharks", "ES Sharks", None, None, None),
     # LCS
     "100t": ("100", "100 Thieves", "100 Thieves", "lcs", None, None),
     "100a": ("100A", "100 Academy", "100 Academy", None, "100t", None),
@@ -170,11 +166,11 @@ LABEL_TEAM = {
     "DNF Challengers": "dn-c", "KDF Challengers": "dn-c", "KDF Academy": "dn-c", "AF Academy": "dn-c",
     "BRO Challengers": "bro-c", "BRO Academy": "bro-c",
     "Griffin": "griffin", "Jin Air Greenwings": "jag", "Jin Air Stealth": "jag", "Jin Air Falcons": "jag",
-    "NaJin e-mFire": "najin", "NaJin Sword": "najin", "NaJin Black Sword": "najin", "CJ Frost": "cj",
-    "MVP Ozone": "mvp", "bbq OLIVERS": "bbq", "SBENU KOREA": "sbenu", "Ever8 Winners": "ever8",
-    "StarDust": "stardust", "Team Asia StarDust": "stardust", "SEORABEOL Gaming": "srb", "hyFresh BLADE": "hfb",
-    "Hungry": "hungry", "Dark Wolves": "darkwolves", "I Gaming Star": "igs", "BAN PLZ": "banplz", "BPZ": "banplz",
-    "CTU": "ctu", "KONGDOO MONSTER": "kongdoo", "HOU Gaming": "hou", "GC Busan Rising Star": "gcbusan",
+    "NaJin e-mFire": "bro", "NaJin Sword": "bro", "NaJin Black Sword": "bro", "CJ Frost": "cj",
+    "MVP Ozone": "gen", "bbq OLIVERS": "bbq", "SBENU KOREA": "sbenu", "Ever8 Winners": "ever8",
+    "StarDust": "stardust", "Team Asia StarDust": "stardust", "SEORABEOL Gaming": "srb", "hyFresh BLADE": "bro",
+    "Hungry": "hungry", "Dark Wolves": "darkwolves", "I Gaming Star": "ns", "BAN PLZ": "banplz", "BPZ": "banplz",
+    "CTU": "ctu", "KONGDOO MONSTER": "bro", "HOU Gaming": "hou", "GC Busan Rising Star": "gcbusan",
     "GC Busan Ascension": "gcbusan", "VSG": "vsg", "SPEAR Gaming": "spear", "ZTR Gaming": "ztr",
     "STX Academy": "stx", "Team Bliss": "bliss",
     "JD Gaming": "jdg", "JDG Esports": "jdg", "JDG Intel Esports": "jdg", "JDG Intel Esports Club": "jdg",
@@ -185,7 +181,7 @@ LABEL_TEAM = {
     "Qiao Gu Reapers": "qg", "Thunder Talk Gaming": "tt", "Rare Atom": "ra", "Ninjas in Pyjamas": "nip",
     "Oh My God 2": "omg2", "Master3": "master3",
     "Team Vitality": "vit", "Misfits": "msf", "H2k Gaming": "h2k", "Origen": "og", "Millenium": "mil",
-    "Team ROCCAT": "roc", "Giants Gaming": "gia", "ES Sharks": "sharks",
+    "Team ROCCAT": "roc", "Giants Gaming": "gia", "ES Sharks": "ns",
     "100 Thieves": "100t", "100 Academy": "100a", "Phoenix1": "p1", "Team EnVyUs": "nv", "Clutch Gaming": "cg",
     "Immortals": "imt", "Team SoloMid": "tsm", "Cloud9": "c9", "Echo Fox": "fox", "Counter Logic Gaming": "clg",
     "FlyQuest": "fly", "Dignitas": "dig", "Team Liquid Honda": "tl", "TL Challengers": "tl-c", "eUnited": "eun",
@@ -633,8 +629,10 @@ HEADER = """-- =================================================================
 --   선수 시절 포지션: 개인 문서의 포지션 칸(스태프는 선수 시절 포지션)
 --
 -- 정리 규칙
---   * 같은 구단의 옛 이름은 한 팀으로 묶고 계약 note 에 "당시 이름" 을 남겼다 (SK telecom T1 → T1, Samsung Galaxy → Gen.G,
---     KING-ZONE·Longzhu → DRX, Afreeca·KWANGDONG FREECS → DN, Liiv SANDBOX → BNK FEARX, ROX Tigers → 한화생명).
+--   * 같은 구단의 옛 이름은 한 팀으로 묶고 계약 note 에 "당시 이름" 을 남겼다 (SK telecom T1 → T1, MVP Ozone·Samsung Galaxy → Gen.G,
+--     KING-ZONE·Longzhu → DRX, Afreeca·KWANGDONG FREECS → DN, Liiv SANDBOX → BNK FEARX, ROX Tigers → 한화생명,
+--     NaJin·KONGDOO MONSTER·hyFresh BLADE → BRION, I Gaming Star·ES Sharks → 농심).
+--     팀 이름 연표(이름 이력·창단일·해체일)는 2026-lck-team-lineage.sql 이 넣는다.
 --   * 2군·아카데미(Rookies·Academy·Youth·Challengers)는 구단마다 2군 팀 하나로 묶고 1군을 상위 팀으로 둔다.
 --   * 같은 구단 안에서 통째로 겹치는 구간(1군 콜업·2군 샌드다운)은 계약을 나눴다: 앞 계약은 MOVED 로 끝내고 이어지는 계약은 MOVE,
 --     만료일(end_date)은 그대로 둔다. 앞뒤로 겹치면 앞 계약을 다음 계약 전날에 끝냈다.

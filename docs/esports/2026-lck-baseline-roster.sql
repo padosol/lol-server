@@ -1,5 +1,5 @@
 -- =====================================================================================
--- 2026 LCK 로스터 + 2013~2026 커리어 — 10개 팀 감독·코치·선수 86명, 계약 576건, 팀 103개
+-- 2026 LCK 로스터 + 2013~2026 커리어 — 10개 팀 감독·코치·선수 86명, 계약 576건, 팀 97개
 -- =====================================================================================
 --
 -- 대상: 2026 LCK 컵 개막(2026-01-14) 등록 명단 84명 + 시즌 중 1군에 합류한 선수 2명(Effort·Pungyeon, 2026 FA 현황 표의 1군 칸).
@@ -16,8 +16,10 @@
 --   선수 시절 포지션: 개인 문서의 포지션 칸(스태프는 선수 시절 포지션)
 --
 -- 정리 규칙
---   * 같은 구단의 옛 이름은 한 팀으로 묶고 계약 note 에 "당시 이름" 을 남겼다 (SK telecom T1 → T1, Samsung Galaxy → Gen.G,
---     KING-ZONE·Longzhu → DRX, Afreeca·KWANGDONG FREECS → DN, Liiv SANDBOX → BNK FEARX, ROX Tigers → 한화생명).
+--   * 같은 구단의 옛 이름은 한 팀으로 묶고 계약 note 에 "당시 이름" 을 남겼다 (SK telecom T1 → T1, MVP Ozone·Samsung Galaxy → Gen.G,
+--     KING-ZONE·Longzhu → DRX, Afreeca·KWANGDONG FREECS → DN, Liiv SANDBOX → BNK FEARX, ROX Tigers → 한화생명,
+--     NaJin·KONGDOO MONSTER·hyFresh BLADE → BRION, I Gaming Star·ES Sharks → 농심).
+--     팀 이름 연표(이름 이력·창단일·해체일)는 2026-lck-team-lineage.sql 이 넣는다.
 --   * 2군·아카데미(Rookies·Academy·Youth·Challengers)는 구단마다 2군 팀 하나로 묶고 1군을 상위 팀으로 둔다.
 --   * 같은 구단 안에서 통째로 겹치는 구간(1군 콜업·2군 샌드다운)은 계약을 나눴다: 앞 계약은 MOVED 로 끝내고 이어지는 계약은 MOVE,
 --     만료일(end_date)은 그대로 둔다. 앞뒤로 겹치면 앞 계약을 다음 계약 전날에 끝냈다.
@@ -138,22 +140,16 @@ VALUES
     ('ever8', 'EW', NULL, NULL, '에버8 위너스', 'Ever8 Winners', NULL),
     ('gcbusan', 'GCB', NULL, NULL, 'GC 부산', 'GC Busan', NULL),
     ('griffin', 'GRF', NULL, NULL, '그리핀', 'Griffin', NULL),
-    ('hfb', 'HFB', NULL, NULL, '하이프레시 블레이드', 'hyFresh BLADE', NULL),
     ('hou', 'HOU', NULL, NULL, 'HOU Gaming', 'HOU Gaming', NULL),
     ('hungry', 'HGY', NULL, NULL, 'Hungry', 'Hungry', NULL),
-    ('igs', 'IGS', NULL, NULL, 'I Gaming Star', 'I Gaming Star', NULL),
     ('jag', 'JAG', NULL, NULL, '진에어 그린윙스', 'Jin Air Greenwings', NULL),
-    ('kongdoo', 'KDM', NULL, NULL, '콩두 몬스터', 'KONGDOO MONSTER', NULL),
     ('kungfu', 'TKF', NULL, NULL, 'Team KungFu', 'Team KungFu', NULL),
     ('master3', 'M3', NULL, NULL, 'Master3', 'Master3', NULL),
-    ('mvp', 'MVP', NULL, NULL, 'MVP 오존', 'MVP Ozone', NULL),
-    ('najin', 'NJE', NULL, NULL, '나진 e엠파이어', 'NaJin e-mFire', NULL),
     ('omg2', 'OMG2', NULL, NULL, 'Oh My God 2', 'Oh My God 2', NULL),
     ('sbenu', 'SBENU', NULL, NULL, '스베누 코리아', 'SBENU KOREA', NULL),
-    ('sharks', 'ESS', NULL, NULL, 'ES Sharks', 'ES Sharks', NULL),
     ('spear', 'SPR', NULL, NULL, 'SPEAR Gaming', 'SPEAR Gaming', NULL),
     ('srb', 'SRB', NULL, NULL, '서라벌 게이밍', 'SEORABEOL Gaming', NULL),
-    ('stardust', 'SD', NULL, NULL, '스타더스트', 'StarDust', NULL),
+    ('stardust', 'SP', NULL, NULL, '설해원 프린스', 'SeolHaeOne Prince', NULL),
     ('stx', 'STX', NULL, NULL, 'STX Academy', 'STX Academy', NULL),
     ('vsg', 'VSG', NULL, NULL, 'VSG', 'VSG', NULL),
     ('xten', 'XTEN', NULL, NULL, 'XTEN Esports', 'XTEN Esports', NULL),
@@ -298,7 +294,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('ryu', 'gen', 'HEAD_COACH', NULL, 'SIGN', '2025-11-18', '2028-11-20', NULL, NULL, NULL),
     -- Lyn
     ('lyn', 'hungry', 'PLAYER', 'JGL', 'SIGN', '2015-03-09', '2015-04-16', NULL, NULL, NULL),
-    ('lyn', 'stardust', 'PLAYER', 'JGL', 'SIGN', '2016-01-17', '2016-05-25', NULL, NULL, NULL),
+    ('lyn', 'stardust', 'PLAYER', 'JGL', 'SIGN', '2016-01-17', '2016-05-25', NULL, NULL, '당시 StarDust'),
     ('lyn', 'vsg', 'COACH', NULL, 'SIGN', '2018-12-13', '2019-09-30', NULL, NULL, NULL),
     ('lyn', 'gen-a', 'COACH', NULL, 'SIGN', '2020-03-31', '2020-11-16', NULL, NULL, '당시 GEN Academy'),
     ('lyn', 'gen', 'COACH', NULL, 'SIGN', '2020-11-17', '2021-11-18', NULL, NULL, NULL),
@@ -326,7 +322,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('chovy', 'hle', 'PLAYER', 'MID', 'SIGN', '2020-11-24', '2021-11-15', NULL, NULL, NULL),
     ('chovy', 'gen', 'PLAYER', 'MID', 'SIGN', '2021-11-24', '2027-11-15', NULL, NULL, NULL),
     -- Ruler
-    ('ruler', 'stardust', 'PLAYER', 'AD', 'SIGN', '2016-01-18', '2016-05-16', NULL, NULL, NULL),
+    ('ruler', 'stardust', 'PLAYER', 'AD', 'SIGN', '2016-01-18', '2016-05-16', NULL, NULL, '당시 StarDust'),
     ('ruler', 'gen', 'PLAYER', 'AD', 'SIGN', '2016-05-17', '2022-11-10', NULL, NULL, NULL),
     ('ruler', 'jdg', 'PLAYER', 'AD', 'SIGN', '2022-12-09', '2024-10-27', NULL, NULL, '당시 JDG Intel Esports'),
     ('ruler', 'gen', 'PLAYER', 'AD', 'SIGN', '2024-11-20', '2027-11-15', NULL, NULL, NULL),
@@ -338,7 +334,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('duro', 'bfx', 'PLAYER', 'SPT', 'SIGN', '2024-06-30', '2024-11-19', NULL, NULL, '당시 BNK FearX'),
     ('duro', 'gen', 'PLAYER', 'SPT', 'SIGN', '2024-11-20', '2027-11-15', NULL, NULL, NULL),
     -- Homme
-    ('homme', 'mvp', 'PLAYER', 'TOP', 'SIGN', '2012-05-07', '2013-09-06', NULL, NULL, NULL),
+    ('homme', 'gen', 'PLAYER', 'TOP', 'SIGN', '2012-05-07', '2013-09-06', NULL, NULL, '당시 MVP Ozone'),
     ('homme', 'gen', 'PLAYER', 'TOP', 'SIGN', '2013-09-07', '2014-02-04', NULL, NULL, '당시 Samsung Galaxy Ozone'),
     ('homme', 'gen', 'COACH', NULL, 'SIGN', '2014-02-05', '2014-11-17', NULL, NULL, '당시 Samsung Galaxy White'),
     ('homme', 'vg', 'COACH', NULL, 'SIGN', '2014-12-08', '2016-12-17', NULL, NULL, NULL),
@@ -356,7 +352,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     -- Sin
     ('sin', 'jag', 'PLAYER', 'JGL', 'SIGN', '2013-02-15', '2013-08-28', NULL, NULL, '당시 Jin Air Stealth'),
     ('sin', 'jag', 'PLAYER', 'JGL', 'SIGN', '2013-10-18', '2014-01-22', NULL, NULL, '당시 Jin Air Falcons'),
-    ('sin', 'najin', 'PLAYER', 'JGL', 'SIGN', '2014-02-05', '2014-03-18', NULL, NULL, '당시 NaJin Black Sword'),
+    ('sin', 'bro', 'PLAYER', 'JGL', 'SIGN', '2014-02-05', '2014-03-18', NULL, NULL, '당시 NaJin Black Sword'),
     ('sin', 'we', 'PLAYER', 'JGL', 'SIGN', '2014-06-13', '2014-08-22', NULL, NULL, '당시 World Elite'),
     ('sin', 'master3', 'COACH', NULL, 'SIGN', '2015-01-01', '2016-05-18', NULL, NULL, NULL),
     ('sin', 'drx', 'COACH', NULL, 'SIGN', '2017-11-26', '2018-12-06', NULL, NULL, '당시 KING-ZONE DragonX'),
@@ -411,7 +407,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('tom', 't1', 'COACH', NULL, 'SIGN', '2023-11-21', '2026-03-22', NULL, NULL, NULL),
     ('tom', 't1', 'HEAD_COACH', NULL, 'SIGN', '2026-03-23', '2026-11-16', NULL, NULL, '감독 대행'),
     -- Mata
-    ('mata', 'mvp', 'PLAYER', 'SPT', 'SIGN', '2013-02-13', '2013-09-06', NULL, NULL, NULL),
+    ('mata', 'gen', 'PLAYER', 'SPT', 'SIGN', '2013-02-13', '2013-09-06', NULL, NULL, '당시 MVP Ozone'),
     ('mata', 'gen', 'PLAYER', 'SPT', 'SIGN', '2013-09-07', '2014-10-25', NULL, NULL, '당시 Samsung Galaxy White'),
     ('mata', 'vg', 'PLAYER', 'SPT', 'SIGN', '2014-11-27', '2015-12-04', NULL, NULL, NULL),
     ('mata', 'rng', 'PLAYER', 'SPT', 'SIGN', '2015-12-05', '2016-11-15', NULL, NULL, NULL),
@@ -574,7 +570,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('edo', 'bfx', 'HEAD_COACH', NULL, 'SIGN', '2025-11-19', '2026-11-17', '2026-11-14', 'RENEWED', NULL),
     ('edo', 'bfx', 'HEAD_COACH', NULL, 'RENEWAL', '2026-11-15', '2027-11-15', NULL, NULL, '2026-11-15 연장 계약 · 총감독'),
     -- Rather
-    ('rather', 'igs', 'PLAYER', 'MID', 'SIGN', '2016-05-15', '2016-11-15', NULL, NULL, NULL),
+    ('rather', 'ns', 'PLAYER', 'MID', 'SIGN', '2016-05-15', '2016-11-15', NULL, NULL, '당시 I Gaming Star'),
     ('rather', 'griffin', 'PLAYER', 'MID', 'SIGN', '2017-01-10', '2020-01-19', NULL, NULL, NULL),
     ('rather', 'fw', 'PLAYER', 'MID', 'LOAN', '2018-12-14', '2019-11-06', NULL, NULL, NULL),
     ('rather', 'griffin', 'COACH', NULL, 'SIGN', '2020-01-20', '2020-12-14', NULL, NULL, NULL),
@@ -648,7 +644,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('kellin', 'dk', 'PLAYER', 'SPT', 'MOVE', '2023-07-28', '2024-11-19', NULL, NULL, NULL),
     ('kellin', 'bfx', 'PLAYER', 'SPT', 'SIGN', '2024-11-21', '2026-11-17', NULL, NULL, NULL),
     -- DanDy
-    ('dandy', 'mvp', 'PLAYER', 'JGL', 'SIGN', '2012-05-07', '2013-09-06', NULL, NULL, NULL),
+    ('dandy', 'gen', 'PLAYER', 'JGL', 'SIGN', '2012-05-07', '2013-09-06', NULL, NULL, '당시 MVP Ozone'),
     ('dandy', 'gen', 'PLAYER', 'JGL', 'SIGN', '2013-09-07', '2014-11-01', NULL, NULL, '당시 Samsung Galaxy White'),
     ('dandy', 'vg', 'PLAYER', 'JGL', 'SIGN', '2014-11-27', '2016-11-26', NULL, NULL, NULL),
     ('dandy', 'eun', 'PLAYER', 'JGL', 'SIGN', '2017-05-09', '2017-11-30', NULL, NULL, NULL),
@@ -658,7 +654,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('dandy', 'ns', 'HEAD_COACH', NULL, 'SIGN', '2025-11-19', '2027-11-15', NULL, NULL, NULL),
     -- Chelly
     ('chelly', 'darkwolves', 'PLAYER', 'AD', 'SIGN', '2015-05-25', '2016-05-24', NULL, NULL, NULL),
-    ('chelly', 'stardust', 'PLAYER', 'AD', 'SIGN', '2016-05-25', '2016-10-06', NULL, NULL, NULL),
+    ('chelly', 'stardust', 'PLAYER', 'AD', 'SIGN', '2016-05-25', '2016-10-06', NULL, NULL, '당시 StarDust'),
     ('chelly', 'ns', 'COACH', NULL, 'SIGN', '2020-04-27', '2020-12-17', NULL, NULL, '당시 Team Dynamics'),
     ('chelly', 'ns-c', 'COACH', NULL, 'SIGN', '2020-12-18', '2021-12-06', NULL, NULL, NULL),
     ('chelly', 'ns-c', 'HEAD_COACH', NULL, 'SIGN', '2021-12-07', '2022-11-21', NULL, NULL, NULL),
@@ -730,7 +726,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('naehyun', 'og', 'PLAYER', 'MID', 'SIGN', '2017-01-02', '2017-04-27', NULL, NULL, NULL),
     ('naehyun', 'youthcrew', 'PLAYER', 'MID', 'SIGN', '2017-05-19', '2018-01-02', NULL, NULL, NULL),
     ('naehyun', 'bjk', 'PLAYER', 'MID', 'SIGN', '2018-01-14', '2018-04-06', NULL, NULL, NULL),
-    ('naehyun', 'sharks', 'PLAYER', 'MID', 'SIGN', '2018-07-23', '2019-01-06', NULL, NULL, NULL),
+    ('naehyun', 'ns', 'PLAYER', 'MID', 'SIGN', '2018-07-23', '2019-01-06', NULL, NULL, '당시 ES Sharks'),
     ('naehyun', 'drx', 'PLAYER', 'MID', 'SIGN', '2019-01-07', '2019-11-17', NULL, NULL, '당시 KING-ZONE DragonX'),
     ('naehyun', 'griffin', 'PLAYER', 'MID', 'SIGN', '2019-12-05', '2020-11-17', NULL, NULL, NULL),
     ('naehyun', 'cga', 'PLAYER', 'MID', 'SIGN', '2020-12-28', '2022-01-13', NULL, NULL, NULL),
@@ -794,7 +790,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('odin', 'gen', 'HEAD_COACH', NULL, 'SIGN', '2020-11-17', '2021-11-09', NULL, NULL, NULL),
     ('odin', 'dn', 'HEAD_COACH', NULL, 'SIGN', '2025-07-04', '2026-05-19', NULL, NULL, '총감독'),
     -- Ggoong
-    ('ggoong', 'najin', 'PLAYER', 'MID', 'SIGN', '2013-05-07', '2015-11-30', NULL, NULL, NULL),
+    ('ggoong', 'bro', 'PLAYER', 'MID', 'SIGN', '2013-05-07', '2015-11-30', NULL, NULL, '당시 NaJin e-mFire'),
     ('ggoong', 'ztr', 'PLAYER', 'MID', 'SIGN', '2015-12-25', '2016-12-31', NULL, NULL, NULL),
     ('ggoong', 'vsg', 'PLAYER', 'MID', 'SIGN', '2018-12-12', '2019-01-15', NULL, NULL, NULL),
     ('ggoong', 'ns', 'PLAYER', 'MID', 'SIGN', '2019-09-02', '2019-11-27', NULL, NULL, '당시 Team Dynamics'),
@@ -805,9 +801,9 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('ggoong', 'dn', 'HEAD_COACH', NULL, 'SIGN', '2026-05-19', '2026-11-17', NULL, NULL, '감독 대행'),
     -- Minit
     ('minit', 'hou', 'PLAYER', 'SPT', 'SIGN', '2018-04-27', '2018-05-04', NULL, NULL, NULL),
-    ('minit', 'kongdoo', 'PLAYER', 'SPT', 'SIGN', '2018-06-03', '2018-11-04', NULL, NULL, NULL),
+    ('minit', 'bro', 'PLAYER', 'SPT', 'SIGN', '2018-06-03', '2018-11-04', NULL, NULL, '당시 KONGDOO MONSTER'),
     ('minit', 'vsg', 'PLAYER', 'SPT', 'SIGN', '2018-12-13', '2019-09-30', NULL, NULL, NULL),
-    ('minit', 'hfb', 'PLAYER', 'SPT', 'SIGN', '2020-01-30', '2020-11-03', NULL, NULL, NULL),
+    ('minit', 'bro', 'PLAYER', 'SPT', 'SIGN', '2020-01-30', '2020-11-03', NULL, NULL, '당시 hyFresh BLADE'),
     ('minit', 'dn-c', 'PLAYER', 'SPT', 'SIGN', '2021-01-06', '2022-11-21', NULL, NULL, '당시 KDF Challengers'),
     ('minit', 'ak', 'PLAYER', 'SPT', 'SIGN', '2022-12-06', '2023-05-18', NULL, NULL, NULL),
     ('minit', 'dn-c', 'COACH', NULL, 'SIGN', '2023-11-21', '2025-05-08', NULL, NULL, '당시 DNF Challengers'),
@@ -856,9 +852,9 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('life', 'fpx', 'PLAYER', 'SPT', 'SIGN', '2023-12-14', '2024-11-18', NULL, NULL, NULL),
     ('life', 'dn', 'PLAYER', 'SPT', 'SIGN', '2024-11-19', '2026-11-17', NULL, NULL, NULL),
     -- Ssong
-    ('ssong', 'najin', 'PLAYER', 'MID', 'SIGN', '2012-05-29', '2014-05-15', NULL, NULL, '당시 NaJin Sword'),
-    ('ssong', 'najin', 'COACH', NULL, 'SIGN', '2014-05-16', '2014-12-01', NULL, NULL, '당시 NaJin Black Sword'),
-    ('ssong', 'najin', 'COACH', NULL, 'SIGN', '2014-12-02', '2015-01-16', NULL, NULL, NULL),
+    ('ssong', 'bro', 'PLAYER', 'MID', 'SIGN', '2012-05-29', '2014-05-15', NULL, NULL, '당시 NaJin Sword'),
+    ('ssong', 'bro', 'COACH', NULL, 'SIGN', '2014-05-16', '2014-12-01', NULL, NULL, '당시 NaJin Black Sword'),
+    ('ssong', 'bro', 'COACH', NULL, 'SIGN', '2014-12-02', '2015-01-16', NULL, NULL, '당시 NaJin e-mFire'),
     ('ssong', 'hle', 'COACH', NULL, 'SIGN', '2015-06-30', '2016-12-01', NULL, NULL, '당시 ROX Tigers'),
     ('ssong', 'drx', 'COACH', NULL, 'SIGN', '2016-12-02', '2017-03-01', NULL, NULL, '당시 Longzhu Gaming'),
     ('ssong', 'imt', 'COACH', NULL, 'SIGN', '2017-05-18', '2017-11-01', NULL, NULL, NULL),
@@ -876,7 +872,7 @@ SELECT v.person_id, v.team_id, v.role, v.position, v.contract_type, v.start_date
     ('ssong', 'bro', 'HEAD_COACH', NULL, 'SIGN', '2025-11-19', '2027-11-15', NULL, NULL, NULL),
     -- Duke
     ('duke', 'kt', 'PLAYER', 'TOP', 'SIGN', '2013-10-29', '2014-05-15', NULL, NULL, '당시 kt Rolster Bullets'),
-    ('duke', 'najin', 'PLAYER', 'TOP', 'SIGN', '2014-05-16', '2015-12-01', NULL, NULL, NULL),
+    ('duke', 'bro', 'PLAYER', 'TOP', 'SIGN', '2014-05-16', '2015-12-01', NULL, NULL, '당시 NaJin e-mFire'),
     ('duke', 't1', 'PLAYER', 'TOP', 'SIGN', '2015-12-07', '2016-11-28', NULL, NULL, '당시 SK telecom T1'),
     ('duke', 'ig', 'PLAYER', 'TOP', 'SIGN', '2016-12-18', '2019-11-07', NULL, NULL, NULL),
     ('duke', 'nip', 'HEAD_COACH', NULL, 'SIGN', '2023-01-10', '2023-05-25', NULL, NULL, NULL),
