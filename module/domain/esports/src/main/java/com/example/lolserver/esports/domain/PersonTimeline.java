@@ -13,6 +13,7 @@ import lombok.Getter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -96,11 +97,17 @@ public class PersonTimeline {
      * 임차팀으로 이적하면(구매 선택권) 임대도 함께 끝난다. 다른 팀에 임대 중이면 이적시킬 수 없다.
      *
      * <p>만료 전 해지(방출)가 먼저 기록됐어도, 해지의 마지막 날이 효력일 전날·당일이면 해지 후 이적으로 보고
-     * 그 해지를 전날 TRANSFERRED 로 바꿔 적는다. 해지 뒤 공백이 있으면 이적이 아니라 FA 입단이다.
+     * 그 해지를 전날 TRANSFERRED 로 바꿔 적는다.
+     *
+     * <p>효력일에 정식 계약이 없으면(해지·만료 뒤 공백을 두고 옮김) FA 입단(SIGN)으로 기록하고 직전 계약은 그대로 둔다.
+     * 화면의 이동 유형은 계약 종류가 아니라 직전·새 소속으로 정하므로 다른 조직이면 여전히 이적으로 보인다.
      */
     public Contract transfer(Team team, Role role, Position position, LocalDate date, LocalDate endDate,
                              String note) {
         Optional<Contract> released = releasedJustBefore(date);
+        if (released.isEmpty() && mainContractOn(date).isEmpty()) {
+            return signAsFreeAgent(team, role, position, date, endDate, note);
+        }
         Contract prev = released.orElseGet(() -> runningContract(date));
         if (prev.getOrganizationId().equals(team.organizationId())) {
             throw new CoreException(ErrorType.SAME_ORGANIZATION);
@@ -119,6 +126,20 @@ public class PersonTimeline {
         }
         loan.ifPresent(l -> end(l, dayBefore, EndReason.TRANSFERRED));
         return add(transfer);
+    }
+
+    /** FA 상태의 이적 입력. 직전 정식 계약이 있어야 하고, 그 조직이 아닌 곳으로 같은 역할군(선수/스태프)일 때만. */
+    private Contract signAsFreeAgent(Team team, Role role, Position position, LocalDate date, LocalDate endDate,
+                                     String note) {
+        Contract last = contracts.stream()
+                .filter(c -> !c.isLoan() && c.lastDay() != null && c.lastDay().isBefore(date))
+                .max(Comparator.comparing(Contract::lastDay))
+                .orElseThrow(() -> new CoreException(ErrorType.NO_ACTIVE_CONTRACT));
+        if (last.getOrganizationId().equals(team.organizationId())) {
+            throw new CoreException(ErrorType.SAME_ORGANIZATION);
+        }
+        validateSameRoleGroup(last, role);
+        return sign(team, role, position, date, endDate, note);
     }
 
     /**

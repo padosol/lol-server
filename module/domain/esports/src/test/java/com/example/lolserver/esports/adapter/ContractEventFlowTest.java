@@ -106,6 +106,26 @@ class ContractEventFlowTest extends EsportsPostgresTestBase {
         assertThat(esportsQueryPort.findRosterIssues()).noneMatch(issue -> "faker".equals(issue.personId()));
     }
 
+    @DisplayName("만료 전 해지 뒤 공백을 두고 다른 팀 이적 — FA 입단으로 기록되고 해지는 그대로, 검증 뷰도 통과한다")
+    @Test
+    void 해지_후_공백을_두고_이적하면_FA입단으로_기록된다() {
+        events.renew("faker", new ContractCommand("t1", Role.PLAYER, Position.MID, today.minusDays(2),
+                today.plusDays(360), null));
+        events.release("faker", new DatedCommand(today.plusDays(10), null, null));
+
+        ContractEventResultModel transferred = events.transfer("faker", new ContractCommand("gen", Role.PLAYER,
+                Position.MID, today.plusDays(20), today.plusDays(700), null));
+
+        assertThat(transferred.contracts()).singleElement().satisfies(c -> {
+            assertThat(c.contractType()).isEqualTo(ContractType.SIGN);
+            assertThat(c.teamId()).isEqualTo("gen");
+            assertThat(c.startDate()).isEqualTo(today.plusDays(20));
+        });
+        assertThat(jdbcTemplate.queryForObject("SELECT end_reason FROM esports_contract "
+                + "WHERE team_id = 't1' AND contract_type = 'RENEWAL'", String.class)).isEqualTo("RELEASED");
+        assertThat(esportsQueryPort.findRosterIssues()).noneMatch(issue -> "faker".equals(issue.personId()));
+    }
+
     @DisplayName("정정으로 다른 계약과 기간이 겹치게 만들면 DB 제약이 막고 409 오류로 바뀐다")
     @Test
     void correctContract_겹치는기간이면_CONTRACT_PERIOD_CONFLICT() {

@@ -168,10 +168,25 @@ class PersonTimelineContractTest {
         assertThat(timeline.newContracts()).containsExactly(moved);
     }
 
-    @DisplayName("만료 다음 날 다른 팀에 가면 이적이 아니라 FA 입단이다")
+    @DisplayName("만료 다음 날 다른 팀으로 이적을 넣으면 FA 입단(SIGN)으로 기록하고 직전 계약은 건드리지 않는다")
     @Test
-    void transfer_만료다음날은_NO_ACTIVE_CONTRACT() {
-        PersonTimeline timeline = timeline(List.of(player(1L, T1, date(2024, 11, 18), date(2026, 11, 16))));
+    void transfer_만료다음날은_FA입단으로_기록한다() {
+        Contract expired = player(1L, T1, date(2024, 11, 18), date(2026, 11, 16));
+        PersonTimeline timeline = timeline(List.of(expired));
+
+        Contract signed = timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 11, 17), date(2027, 11, 15),
+                null);
+
+        assertThat(signed.getContractType()).isEqualTo(ContractType.SIGN);
+        assertThat(expired.getEndReason()).isNull();
+        assertThat(timeline.endedContracts()).isEmpty();
+        assertThat(timeline.newContracts()).containsExactly(signed);
+    }
+
+    @DisplayName("계약 이력이 없는 사람은 이적시킬 수 없다 (입단이다)")
+    @Test
+    void transfer_계약이력이_없으면_NO_ACTIVE_CONTRACT() {
+        PersonTimeline timeline = timeline(List.of());
 
         assertError(() -> timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 11, 17), date(2027, 11, 15),
                 null), ErrorType.NO_ACTIVE_CONTRACT);
@@ -275,14 +290,21 @@ class PersonTimelineContractTest {
         assertThat(timeline.endedContracts()).containsExactlyInAnyOrder(released, loan);
     }
 
-    @DisplayName("해지 뒤 공백이 있으면 이적이 아니라 FA 입단이다")
+    @DisplayName("해지 뒤 공백을 두고 이적하면(듀로: 11-24 해지 → 12-04 이적) FA 입단으로 기록하고 해지는 그대로 둔다")
     @Test
-    void transfer_해지뒤_공백이면_NO_ACTIVE_CONTRACT() {
-        PersonTimeline timeline = timeline(List.of(endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
-                date(2026, 11, 24), EndReason.RELEASED)));
+    void transfer_해지뒤_공백이면_FA입단으로_기록한다() {
+        Contract released = endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
+                date(2026, 11, 24), EndReason.RELEASED);
+        PersonTimeline timeline = timeline(List.of(released));
 
-        assertError(() -> timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 12, 1), date(2028, 11, 20),
-                null), ErrorType.NO_ACTIVE_CONTRACT);
+        Contract signed = timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 12, 4), date(2027, 11, 15),
+                null);
+
+        assertThat(signed.getContractType()).isEqualTo(ContractType.SIGN);
+        assertThat(signed.getStartDate()).isEqualTo(date(2026, 12, 4));
+        assertThat(released.getActualEndDate()).isEqualTo(date(2026, 11, 24));
+        assertThat(released.getEndReason()).isEqualTo(EndReason.RELEASED);
+        assertThat(timeline.endedContracts()).isEmpty();
     }
 
     @DisplayName("해지된 팀과 같은 조직으로는 이적할 수 없다")
@@ -293,16 +315,19 @@ class PersonTimelineContractTest {
 
         assertError(() -> timeline.transfer(T1A, Role.PLAYER, Position.MID, date(2026, 11, 25), date(2028, 11, 20),
                 null), ErrorType.SAME_ORGANIZATION);
+        assertError(() -> timeline.transfer(T1A, Role.PLAYER, Position.MID, date(2026, 12, 4), date(2028, 11, 20),
+                null), ErrorType.SAME_ORGANIZATION);
     }
 
-    @DisplayName("이적·은퇴 등 해지가 아닌 조기 종료 다음 날에는 이적할 수 없다")
+    @DisplayName("은퇴 뒤에는 이적으로도 선수 계약을 넣을 수 없다")
     @Test
-    void transfer_해지가_아닌_조기종료_다음날이면_NO_ACTIVE_CONTRACT() {
+    void transfer_은퇴뒤면_PERSON_RETIRED() {
         PersonTimeline timeline = timeline(List.of(endedPlayer(1L, T1, date(2024, 11, 20), date(2027, 11, 15),
-                date(2026, 11, 24), EndReason.RETIRED)));
+                date(2026, 11, 24), EndReason.RETIRED)),
+                List.of(event(1L, CareerEventType.RETIRE, date(2026, 11, 24))));
 
-        assertError(() -> timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 11, 25), date(2028, 11, 20),
-                null), ErrorType.NO_ACTIVE_CONTRACT);
+        assertError(() -> timeline.transfer(GEN, Role.PLAYER, Position.MID, date(2026, 12, 4), date(2028, 11, 20),
+                null), ErrorType.PERSON_RETIRED);
     }
 
     // ── 팀 내 이동 ──
